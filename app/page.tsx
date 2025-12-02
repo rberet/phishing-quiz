@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Shield, Brain, Award, Lock, Mail, Link as LinkIcon, MessageSquare, Phone, Users, ArrowRight } from 'lucide-react';
+import { Shield, Brain, Award, Lock, Mail, Link as LinkIcon, MessageSquare, Phone, Users, ArrowRight, BookOpen } from 'lucide-react';
 import Link from 'next/link';
 
 export default function Home() {
@@ -106,14 +106,22 @@ export default function Home() {
             </div>
           </Link>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-            <Link href="/admin" className="w-full sm:w-auto">
-              <Button variant="outline" size="lg" className="w-full sm:w-auto border-gray-200 bg-white/70 font-normal backdrop-blur-sm transition-all duration-200 hover:border-gray-300 hover:bg-white hover:shadow-md dark:border-gray-700 dark:bg-gray-800/70 dark:hover:border-gray-600 dark:hover:bg-gray-800">
-                Administracija
+            <Link href="/learn" className="w-full sm:w-auto">
+              <Button variant="outline" size="lg" className="w-full sm:w-auto gap-2 border-indigo-200 bg-indigo-50/70 text-indigo-600 font-normal backdrop-blur-sm transition-all duration-200 hover:border-indigo-300 hover:bg-indigo-100 hover:shadow-md dark:border-indigo-800 dark:bg-indigo-900/20 dark:text-indigo-400 dark:hover:border-indigo-700 dark:hover:bg-indigo-900/40">
+                <BookOpen className="h-5 w-5" />
+                Nauči više
               </Button>
             </Link>
             <Link href="/leaderboard" className="w-full sm:w-auto">
               <Button variant="outline" size="lg" className="w-full sm:w-auto border-gray-200 bg-white/70 font-normal backdrop-blur-sm transition-all duration-200 hover:border-gray-300 hover:bg-white hover:shadow-md dark:border-gray-700 dark:bg-gray-800/70 dark:hover:border-gray-600 dark:hover:bg-gray-800">
                 Ljestvica rezultata
+              </Button>
+            </Link>
+          </div>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+            <Link href="/admin" className="w-full sm:w-auto">
+              <Button variant="ghost" size="sm" className="w-full sm:w-auto text-gray-500 hover:text-gray-700 font-normal dark:text-gray-400 dark:hover:text-gray-200">
+                Administracija
               </Button>
             </Link>
           </div>
