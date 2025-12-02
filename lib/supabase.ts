@@ -22,6 +22,8 @@ export type QuizQuestion = {
 export type QuizAttempt = {
   id: string;
   user_name: string;
+  first_name: string;
+  last_name: string;
   score: number;
   total_questions: number;
   percentage: number;

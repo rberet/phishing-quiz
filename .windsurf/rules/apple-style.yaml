@@ -1,0 +1,15 @@
+# .windsurf/rules/apple-style.yaml
+rule: Apple-Style Unified Consistency
+description: >
+  Enforce unified Apple-style minimalism, typography, spacing, gradients, and design consistency
+  across all project files, based on the official APPLE_STYLE_DNA_FULL.md.
+
+appliesTo:
+  - '*.tsx'
+  - '*.jsx'
+  - '*.ts'
+  - '*.js'
+  - '*.css'
+  - '*.mdx'
+
+memoryFile: '../memory/APPLE_STYLE_DNA_FULL_UPDATED.md'
