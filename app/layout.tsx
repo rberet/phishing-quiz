@@ -8,7 +8,7 @@ import { ThemeToggle } from '@/components/theme-toggle';
 const inter = Inter({ subsets: ['latin', 'latin-ext'] });
 
 export const metadata: Metadata = {
-  title: 'Kviz o Phishing Napadima',
+  title: 'O phishing napadima',
   description: 'Testirajte svoju sposobnost prepoznavanja phishing napada i naučite kako se zaštititi od online prijetnji',
 };
 
