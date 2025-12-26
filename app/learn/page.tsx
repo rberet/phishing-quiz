@@ -3,13 +3,25 @@
 import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
-import { 
-  Shield, Mail, Link as LinkIcon, MessageSquare, Phone, Users, 
-  AlertTriangle, CheckCircle2, XCircle, Home, Play, BookOpen,
-  Eye, Lock, UserX, Smartphone, Globe, FileWarning, ChevronLeft, ChevronRight
+import {
+  Shield, Mail, Link as LinkIcon, MessageSquare, Phone, Users,
+  CheckCircle2, XCircle, Home, Play, BookOpen,
+  Eye, Lock, UserX, Smartphone, ChevronLeft, ChevronRight, Sparkles
 } from 'lucide-react';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
+import { motion, AnimatePresence } from 'framer-motion';
+
+const colorMap: Record<string, string> = {
+  blue: 'bg-blue-600',
+  emerald: 'bg-emerald-600',
+  purple: 'bg-purple-600',
+  red: 'bg-red-600',
+  rose: 'bg-rose-600',
+  amber: 'bg-amber-600',
+  indigo: 'bg-indigo-600',
+  cyan: 'bg-cyan-600'
+};
 
 const sections = [
   {
@@ -17,241 +29,115 @@ const sections = [
     icon: Mail,
     color: 'blue',
     title: 'Email Phishing',
-    description: 'Najčešći oblik phishing napada',
-    content: `Email phishing je tehnika gdje napadači šalju lažne e-mailove koji izgledaju kao da dolaze od legitimnih organizacija (banke, PayPal, Amazon, itd.).
+    description: 'Digitalni "pecaroši" u vašem sandučiću',
+    content: `Email phishing je najstariji i još uvijek najučinkovitiji trik u knjizi. Napadači kreiraju e-mailove koji do u detalj kopiraju izgled banaka, dostavnih službi ili poznatih platformi.
 
-**Kako prepoznati phishing email:**
-- **Sumnjiva adresa pošiljatelja** - Provjerite domenu! "paypa1.com" nije isto što i "paypal.com"
-- **Generički pozdravi** - "Poštovani korisniče" umjesto vašeg imena
-- **Hitnost i prijetnje** - "Vaš račun će biti zatvoren za 24 sata!"
-- **Gramatičke greške** - Profesionalne tvrtke imaju lektore
-- **Sumnjivi linkovi** - Postavite miš iznad linka da vidite pravo odredište
-
-**Što učiniti:**
-- Nikad ne klikajte na linkove u sumnjivim emailovima
-- Prijavite phishing emailove (npr. stop-spoofing@amazon.com)
-- Prijavite se izravno na službenu web stranicu, ne putem emaila`,
+**Na što obratiti pažnju:**
+- **URL-ovi koji se ne podudaraju**: Postavite miš iznad linka bez klikanja.
+- **Hitnost**: Ako e-mail traži akciju "SADA" ili "ODMAH", vjerojatno je zamka.
+- **Pravopis**: Iako su napadači sve bolji, sitne greške su i dalje česte.
+- **Pošiljatelj**: Provjerite adresu, a ne samo ime pošiljatelja.`,
     examples: [
       { bad: 'Od: security@paypa1-support.com', good: 'Od: security@paypal.com' },
-      { bad: 'Poštovani korisniče, vaš račun je kompromitiran!', good: 'Poštovani Ivan Horvat, primjetili smo prijavu s novog uređaja.' }
+      { bad: 'Poštovani korisniče, vaš račun je blokiran!', good: 'Poštovani Ivan Horvat, primijetili smo prijavu.' }
     ]
   },
   {
     id: 'url-manipulation',
     icon: LinkIcon,
     color: 'emerald',
-    title: 'Lažni URL-ovi i Typosquatting',
-    description: 'Kako napadači manipuliraju web adresama',
-    content: `Napadači koriste razne tehnike za stvaranje lažnih URL-ova koji izgledaju legitimno.
+    title: 'URL Manipulacija',
+    description: 'Labirint lažnih adresa',
+    content: `Napadači koriste "typosquatting" - kupuju domene koje se razlikuju za samo jedno slovo od pravih.
 
-**Typosquatting:**
-Zamjena slova sličnim znakovima:
-- micros**0**ft.com (nula umjesto O)
-- linked**l**n.com (malo L umjesto I)
-- g00gle.com (dvije nule)
-
-**URL sa simbolom @:**
-U URL-u, sve prije @ se ignorira! 
-- https://google.com@phishing-site.com vodi na phishing-site.com
-
-**Lažne poddomene:**
-- paypal.com.malicious-site.com - ovo NIJE PayPal!
-- Prava domena je uvijek ZADNJI dio prije prve kose crte
-
-**Kako se zaštititi:**
-- Pažljivo provjerite svako slovo u URL-u
-- Unesite adresu ručno u preglednik
-- Koristite bookmarke za važne stranice`,
+**Taktike:**
+- **Slični znakovi**: '0' umjesto 'O', '1' umjesto 'l'.
+- **Poddomene**: paypal.com.neka-druga-stranica.com - prava domena je zadnja.
+- **Korištenje @ simbola**: https://google.com@zlonamjerna-stranica.com vodi na krajnju adresu.`,
     examples: [
-      { bad: 'https://micros0ft-support.com', good: 'https://microsoft.com' },
-      { bad: 'https://google.com@evil-site.com', good: 'https://google.com' }
+      { bad: 'micros0ft.com', good: 'microsoft.com' },
+      { bad: 'google.com@phishing.site', good: 'google.com' }
     ]
   },
   {
     id: 'smishing',
     icon: Smartphone,
     color: 'purple',
-    title: 'SMS Phishing (Smishing)',
-    description: 'Phishing napadi putem SMS poruka',
-    content: `Smishing koristi SMS poruke za prijevaru. Napadači se predstavljaju kao banke, dostavljači paketa ili državne institucije.
+    title: 'Smishing (SMS Phishing)',
+    description: 'Prijevare u vašem džepu',
+    content: `Sve više napada seli se na mobilne uređaje. SMS poruke često imaju veći postotak "otvaranja" od e-mailova.
 
 **Upozorenja:**
-- **Skraćeni URL-ovi** - bit.ly, tinyurl skrivaju pravo odredište
-- **Hitnost** - "HITNO: Vaš račun je blokiran!"
-- **Nepoznati brojevi** - Često s čudnim formatom
-- **Zahtjevi za osobnim podacima** - Banka nikad ne traži PIN putem SMS-a
-
-**Česte smishing prijevare:**
-- Lažne obavijesti o paketima
-- "Vaš bankovni račun je suspendiran"
-- Lažne nagrade i natjecanja
-- COVID potvrde i zdravstvene prijevare
-
-**Što učiniti:**
-- Ne klikajte na linkove u SMS porukama
-- Nazovite banku na službeni broj s njihove web stranice
-- Prijavite spam poruke svom operateru`,
+- **Lažne dostave**: "Vaš paket čeka na carini, platite 2.99€."
+- **Bankovni kodovi**: Banka vas nikada neće tražiti kod putem SMS-a.
+- **Skraćeni linkovi**: bit.ly i slični servisi skrivaju pravu destinaciju.`,
     examples: [
-      { bad: 'HITNO: Vaš račun je blokiran. Potvrdite na bit.ly/x7k9', good: 'Nazovite svoju banku na službeni broj' }
+      { bad: 'DPD: Vas paket je spreman. Platite carinu na: bit.ly/dpd-hr-22', good: 'Službene obavijesti dolaze putem aplikacije.' }
     ]
   },
   {
     id: 'vishing',
     icon: Phone,
     color: 'red',
-    title: 'Telefonske prijevare (Vishing)',
-    description: 'Glasovni phishing napadi',
-    content: `Vishing (voice phishing) koristi telefonske pozive za krađu podataka.
+    title: 'Vishing (Voice Phishing)',
+    description: 'Glas s druge strane žice',
+    content: `Vishing koristi socijalni inženjering uživo. Napadači su često vrlo uvjerljivi i stvaraju atmosferu panike.
 
-**Česte vishing prijevare:**
-
-**1. Lažna tehnička podrška**
-"Zovemo iz Microsofta, vaše računalo ima virus"
-- Microsoft NIKAD ne zove nenajavljen
-- Cilj: dobiti daljinski pristup računalu
-
-**2. Lažni bankarski pozivi**
-"Vaša kartica je kompromitirana, trebamo vaš PIN"
-- Banka NIKAD ne traži PIN telefonom
-- Cilj: ukrasti pristupne podatke
-
-**3. Lažne državne institucije**
-"Imate neplaćeni porez, platite odmah ili ćete biti uhićeni"
-- Porezna uprava ne prijeti uhićenjem telefonom
-- Cilj: iznuda novca
-
-**Kako se zaštititi:**
-- Prekinite poziv i nazovite službeni broj organizacije
-- Nikad ne dijelite osobne podatke telefonom
-- Ne dozvolite daljinski pristup računalu`,
+**Kako prepoznati:**
+- **Lažna tehnička podrška**: "Zovemo iz Microsofta, imate virus."
+- **Bankarske krađe**: Traženje PIN-a ili tokena telefonom.
+- **Prijetnje uhićenjem**: Lažno predstavljanje kao policija ili porezna uprava.`,
     examples: [
-      { bad: 'Zovemo iz Windowsa, vaše računalo ima virus', good: 'Microsoft ne upućuje neželjene pozive' }
+      { bad: '"Trebamo vaš PIN kako bismo stopirali transakciju"', good: '"Nikada ne dijelite PIN telefonom"' }
     ]
   },
   {
     id: 'social-media',
     icon: Users,
-    color: 'amber',
-    title: 'Prijevare na društvenim mrežama',
-    description: 'Napadi putem Facebook-a, LinkedIn-a i drugih platformi',
-    content: `Društvene mreže su popularna meta za phishing napade.
+    color: 'rose',
+    title: 'Društvene mreže',
+    description: 'Kada "prijatelj" nije prijatelj',
+    content: `Društvene mreže su rudnik informacija za napadače. Često koriste kompromitirane profile vaših poznanika.
 
-**LinkedIn prijevare:**
-- Lažni zahtjevi za povezivanje od "direktora velikih tvrtki"
-- Lažne ponude za posao s visokim plaćama
-- Linkovi koji vode na lažne LinkedIn stranice
-
-**Facebook prijevare:**
-- "Vaš račun će biti obrisan za 24 sata"
-- Lažne nagradne igre
-- Poruke od "prijatelja" s čudnim linkovima
-- Lažne stranice za prijavu
-
-**Instagram prijevare:**
-- "Verificirajte svoj račun" - lažne blue checkmark ponude
-- Lažni influenceri koji nude suradnju
-- Prijevare s kriptovalutama
-
-**Kako prepoznati:**
-- Provjerite URL-ove (linkedln vs linkedin)
-- Facebook koristi samo facebook.com domenu
-- Službene obavijesti dolaze kroz aplikaciju, ne poruke`,
+**Taktike:**
+- **Hitna pomoć**: "Hej, u nevolji sam, možeš li mi posuditi 50€?"
+- **Lažne nagradne igre**: "Označi 3 prijatelja i osvoji iPhone."
+- **Verifikacija**: Lažni zahtjevi za potvrdu profila (plava kvačica).`,
     examples: [
-      { bad: 'facebook-appeal-center.com', good: 'facebook.com/help' },
-      { bad: 'linkedln.com (malo L i N)', good: 'linkedin.com' }
+      { bad: 'Instagram: "Vas racun ce biti obrisan. Kliknite ovdje."', good: 'Obavijesti dolaze isključivo u Settings > Security.' }
     ]
   },
   {
     id: 'social-engineering',
     icon: UserX,
-    color: 'rose',
+    color: 'orange',
     title: 'Socijalni inženjering',
-    description: 'Psihološka manipulacija za krađu podataka',
-    content: `Socijalni inženjering koristi psihološku manipulaciju umjesto tehničkih napada.
+    description: 'Hakerski napad na ljudsku psihu',
+    content: `Ovo nije tehnički napad, već manipulacija ljudima kako bi odali povjerljive informacije.
 
-**Vrste napada:**
-
-**1. Pretexting**
-Napadač stvara uvjerljiv scenarij:
-"Bok, novi sam u odjelu. Šef Marko mi je rekao da ti pošaljem email za lozinku sustava"
-- Koristi poznata imena za stvaranje povjerenja
-- Traži povjerljive informacije
-
-**2. Baiting**
-Ostavljanje zaraženih USB-ova ili nuđenje besplatnih stvari:
-"Besplatan download premium softvera!"
-- Mamac za preuzimanje malwarea
-
-**3. BEC (Business Email Compromise)**
-Napadač se predstavlja kao direktor:
-"Hitno! Prebaci 50.000€ na ovaj račun. Ne mogu razgovarati, na sastanku sam."
-- Uvijek provjerite financijske zahtjeve osobno ili telefonom
-
-**4. Scareware**
-Lažna upozorenja: "Vaše računalo ima 47 virusa! Preuzmite naš čistač!"
-- Legitimni antivirusi ne koriste skočne prozore u pregledniku`,
+**Vrste:**
+- **Pretexting**: Stvaranje lažnog scenarija ("Bok, ja sam novi u IT odjelu...").
+- **Baiting**: Mamac u obliku "besplatnog" softvera ili zaraženog USB-a.
+- **BEC (Business Email Compromise)**: Lažno predstavljanje kao direktor tvrtke.`,
     examples: [
-      { bad: 'HITNO od direktora: Prebaci novac odmah', good: 'Nazovite direktora i potvrdite zahtjev' }
+      { bad: 'Direktor: "Hitno uplati novac dobavljaču, javim se kasnije."', good: 'Uvijek nazovite i provjerite usmeni nalog.' }
     ]
   },
   {
     id: '2fa-security',
     icon: Lock,
     color: 'cyan',
-    title: 'Dvofaktorska autentifikacija (2FA)',
-    description: 'Kako zaštititi svoje račune',
-    content: `2FA dodaje dodatni sloj sigurnosti vašim računima.
+    title: '2FA Zaštita',
+    description: 'Vaš osobni digitalni tjelohranitelj',
+    content: `Dvostruka autentifikacija (2FA) je najjače oružje protiv phishinga. Čak i ako imaju lozinku, ne mogu ući bez drugog faktora.
 
-**Legitimni 2FA obrasci:**
-- Aplikacija za autentifikaciju (Google Authenticator, Authy)
-- SMS kod koji VI unosite na web stranici
-- Push obavijest za odobrenje prijave
-- Fizički sigurnosni ključ (YubiKey)
-
-**NIKAD ne dijelite 2FA kod:**
-- Legitimne usluge NIKAD ne traže vaš 2FA kod putem emaila
-- Ako netko traži vaš kod, to je prijevara
-- Kod unosite samo na službenoj web stranici
-
-**Što napraviti:**
-- Omogućite 2FA na svim važnim računima
-- Koristite aplikaciju umjesto SMS-a kad je moguće
-- Spremite backup kodove na sigurno mjesto
-- Nikad ne dijelite kodove s nikime`,
+**Savjeti:**
+- **Aplikacije umjesto SMS-a**: Koristite Google Authenticator ili Authy.
+- **Sigurnosni ključevi**: YubiKey je vrhunac zaštite.
+- **Backup kodovi**: Čuvajte ih na sigurnom (ne na cloudu).`,
     examples: [
-      { bad: 'Odgovorite na ovaj email s vašim verifikacijskim kodom', good: 'Unesite kod na službenoj stranici' }
+      { bad: '"Upišite kod koji vam je stigao na ovaj e-mail"', good: '"Kod upišite isključivo u službenoj aplikaciji"' }
     ]
-  },
-  {
-    id: 'best-practices',
-    icon: Shield,
-    color: 'indigo',
-    title: 'Najbolje sigurnosne prakse',
-    description: 'Kako ostati siguran online',
-    content: `**Prije klika na link:**
-1. Postavite miš iznad linka da vidite URL
-2. Provjerite svako slovo u domeni
-3. Ako ste u nedoumici, unesite adresu ručno
-
-**Kada primite sumnjiv email/poruku:**
-1. Ne klikajte na linkove
-2. Ne preuzimajte privitke
-3. Provjerite pošiljatelja na drugi način (telefon)
-4. Prijavite phishing pokušaj
-
-**Opće sigurnosne mjere:**
-- Koristite različite lozinke za različite račune
-- Omogućite 2FA gdje god je moguće
-- Ažurirajte softver redovito
-- Koristite upravitelj lozinki
-- Budite skeptični prema "prehitrim" ponudama
-
-**Ako mislite da ste žrtva phishinga:**
-1. Odmah promijenite lozinke
-2. Kontaktirajte banku ako ste dijelili financijske podatke
-3. Prijavite incident (CERT, policija)
-4. Provjerite račune za neovlaštene aktivnosti`,
-    examples: []
   }
 ];
 
@@ -259,212 +145,192 @@ export default function LearnPage() {
   const [currentSection, setCurrentSection] = useState(0);
   const section = sections[currentSection];
   const progress = ((currentSection + 1) / sections.length) * 100;
-  const isLastSection = currentSection === sections.length - 1;
-  const isFirstSection = currentSection === 0;
 
   const handleNext = () => {
-    if (!isLastSection) {
+    if (currentSection < sections.length - 1) {
       setCurrentSection(currentSection + 1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
   const handlePrevious = () => {
-    if (!isFirstSection) {
+    if (currentSection > 0) {
       setCurrentSection(currentSection - 1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
-  const handleSectionClick = (index: number) => {
-    setCurrentSection(index);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white dark:from-gray-950 dark:to-gray-900 py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto space-y-6">
-        {/* Header */}
-        <div className="text-center space-y-4">
-          <div className="inline-flex items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-700 p-4 shadow-xl">
-            <BookOpen className="h-10 w-10 text-white" />
-          </div>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-normal tracking-tight text-gray-900 dark:text-gray-100">
-            Naučite prepoznati phishing
-          </h1>
-          <p className="mx-auto max-w-2xl text-base sm:text-lg text-gray-600 dark:text-gray-400">
-            Teorijski vodič o phishing napadima i kako se zaštititi
-          </p>
+    <div className="container max-w-6xl py-12 px-4 space-y-12">
+      {/* Header */}
+      <div className="text-center space-y-4 animate-in fade-in duration-700">
+        <div className="inline-flex items-center justify-center rounded-3xl bg-indigo-600 p-6 shadow-2xl shadow-indigo-500/20 rotate-3 mb-4">
+          <BookOpen className="h-10 w-10 text-white" />
         </div>
+        <h1 className="text-4xl sm:text-6xl font-semibold tracking-tight text-gradient uppercase">Akademija Sigurnosti</h1>
+        <p className="text-xl text-muted-foreground max-w-2xl mx-auto font-medium">
+          Opremite se znanjem i prepoznajte digitalne zamke prije nego što se zatvore.
+        </p>
+      </div>
 
-        {/* Progress */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-gray-600 dark:text-gray-400">
-              Lekcija {currentSection + 1} od {sections.length}
-            </span>
-            <span className="text-gray-600 dark:text-gray-400">
-              {progress.toFixed(0)}% završeno
-            </span>
-          </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 transition-all duration-300"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-        </div>
-
-        {/* Section Navigation Pills */}
-        <div className="flex flex-wrap gap-2 justify-center">
-          {sections.map((s, index) => (
+      {/* Progress Path */}
+      <div className="relative py-8 overflow-x-auto no-scrollbar">
+        <div className="flex justify-between min-w-[600px] mb-8 relative">
+          <div className="absolute top-1/2 left-0 w-full h-1 bg-secondary -translate-y-1/2 -z-10" />
+          <div
+            className="absolute top-1/2 left-0 h-1 bg-indigo-600 -translate-y-1/2 -z-10 transition-all duration-500"
+            style={{ width: `${progress}%` }}
+          />
+          {sections.map((s, i) => (
             <button
               key={s.id}
-              onClick={() => handleSectionClick(index)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-normal transition-all duration-200 ${
-                index === currentSection
-                  ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md'
-                  : index < currentSection
-                  ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
-                  : 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
-              }`}
+              onClick={() => setCurrentSection(i)}
+              className={cn(
+                "relative flex flex-col items-center gap-2 transition-all p-2",
+                i <= currentSection ? "scale-110" : "grayscale opacity-50 hover:grayscale-0 hover:opacity-100"
+              )}
             >
-              <s.icon className="h-4 w-4" />
-              <span className="hidden sm:inline">{s.title}</span>
-              <span className="sm:hidden">{index + 1}</span>
+              <div className={cn(
+                "w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg transition-colors border-2",
+                i === currentSection ? "bg-indigo-600 border-indigo-400 text-white" :
+                  i < currentSection ? "bg-emerald-500 border-emerald-300 text-white" : "bg-white dark:bg-slate-900 border-border"
+              )}>
+                <s.icon className="h-6 w-6" />
+              </div>
+              <span className="text-xs font-semibold uppercase tracking-widest hidden sm:block">{s.title}</span>
             </button>
           ))}
         </div>
+      </div>
 
-        {/* Current Section Content */}
-        <Card className="border-0 bg-white/60 shadow-xl backdrop-blur-xl dark:bg-slate-900/60 overflow-hidden">
-          <CardHeader className="pb-2">
-            <div className="flex items-center gap-3">
-              <div className={`rounded-xl bg-gradient-to-br from-${section.color}-500/20 to-${section.color}-600/20 p-3`}>
-                <section.icon className={`h-6 w-6 text-${section.color}-600 dark:text-${section.color}-400`} />
-              </div>
-              <div>
-                <CardTitle className="text-lg sm:text-xl font-normal text-gray-900 dark:text-gray-100">
-                  {section.title}
-                </CardTitle>
-                <CardDescription className="text-gray-600 dark:text-gray-400">
-                  {section.description}
-                </CardDescription>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="p-4 sm:p-6 space-y-4">
-            {/* Main Content */}
-            <div className="prose prose-gray dark:prose-invert max-w-none">
-              {section.content.split('\n\n').map((paragraph, pIndex) => (
-                <div key={pIndex} className="mb-4">
-                  {paragraph.split('\n').map((line, lIndex) => {
-                    if (line.startsWith('**') && line.endsWith('**')) {
-                      return (
-                        <h4 key={lIndex} className="font-medium text-gray-900 dark:text-gray-100 mt-4 mb-2">
-                          {line.replace(/\*\*/g, '')}
-                        </h4>
-                      );
-                    } else if (line.startsWith('**')) {
-                      const parts = line.split('**');
-                      return (
-                        <p key={lIndex} className="text-sm text-gray-700 dark:text-gray-300 mb-1">
-                          <strong className="text-gray-900 dark:text-gray-100">{parts[1]}</strong>
-                          {parts[2]}
-                        </p>
-                      );
-                    } else if (line.startsWith('- ')) {
-                      return (
-                        <p key={lIndex} className="text-sm text-gray-700 dark:text-gray-300 pl-4 mb-1">
-                          • {line.substring(2)}
-                        </p>
-                      );
-                    } else if (line.match(/^\d+\./)) {
-                      return (
-                        <p key={lIndex} className="text-sm text-gray-700 dark:text-gray-300 pl-4 mb-1">
-                          {line}
-                        </p>
-                      );
-                    } else if (line.trim()) {
-                      return (
-                        <p key={lIndex} className="text-sm text-gray-700 dark:text-gray-300 mb-2">
-                          {line}
-                        </p>
-                      );
-                    }
-                    return null;
-                  })}
+      {/* Lesson Content */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={section.id}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -20 }}
+          transition={{ duration: 0.5 }}
+        >
+          <Card className="border-0 glass shadow-2xl overflow-hidden rounded-[3rem]">
+            <div className="grid lg:grid-cols-5 h-full">
+              {/* Visual/Sidebar */}
+              <div className={cn(
+                "lg:col-span-2 p-12 flex flex-col justify-center items-center text-center space-y-6 text-white min-h-[300px]",
+                colorMap[section.color] || 'bg-indigo-600'
+              )}>
+                <motion.div
+                  animate={{ rotate: [0, 10, -10, 0] }}
+                  transition={{ repeat: Infinity, duration: 5 }}
+                  className="p-8 rounded-[2.5rem] bg-white/20 backdrop-blur-md shadow-2xl"
+                >
+                  <section.icon className="h-24 w-24 text-white" />
+                </motion.div>
+                <div className="space-y-2">
+                  <h2 className="text-3xl font-semibold uppercase tracking-tight">{section.title}</h2>
+                  <p className="text-lg opacity-90 font-medium">{section.description}</p>
                 </div>
-              ))}
-            </div>
+              </div>
 
-            {/* Examples */}
-            {section.examples.length > 0 && (
-              <div className="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-800">
-                <h4 className="text-sm font-medium text-gray-900 dark:text-gray-100 flex items-center gap-2">
-                  <Eye className="h-4 w-4" />
-                  Primjeri
-                </h4>
-                {section.examples.map((example, eIndex) => (
-                  <div key={eIndex} className="grid sm:grid-cols-2 gap-3">
-                    <div className="rounded-lg bg-gradient-to-r from-red-500/10 to-rose-500/10 border border-red-200/50 dark:border-red-800/50 p-3">
-                      <div className="flex items-center gap-2 mb-1">
-                        <XCircle className="h-4 w-4 text-red-500" />
-                        <span className="text-xs font-medium text-red-600 dark:text-red-400">Loše</span>
-                      </div>
-                      <p className="text-xs font-mono text-gray-700 dark:text-gray-300 break-all">{example.bad}</p>
+              {/* Main Text */}
+              <div className="lg:col-span-3 p-8 sm:p-16 flex flex-col justify-between space-y-12 bg-white dark:bg-slate-950/50">
+                <div className="max-w-none text-foreground">
+                  {section.content.split('\n\n').map((para, i) => (
+                    <div key={i} className="mb-6 leading-relaxed">
+                      {para.split('\n').map((line, j) => {
+                        if (line.startsWith('**')) {
+                          return <h3 key={j} className="text-2xl font-semibold uppercase tracking-tight mb-4 mt-8">{line.replace(/\*\*/g, '')}</h3>;
+                        }
+                        if (line.startsWith('- ')) {
+                          return (
+                            <div key={j} className="flex items-start gap-3 mb-3">
+                              <div className="mt-1.5 h-2 w-2 rounded-full bg-indigo-600 flex-shrink-0" />
+                              <p className="text-lg font-medium">{line.substring(2)}</p>
+                            </div>
+                          );
+                        }
+                        return <p key={j} className="text-lg font-medium text-foreground/80">{line}</p>;
+                      })}
                     </div>
-                    <div className="rounded-lg bg-gradient-to-r from-emerald-500/10 to-green-500/10 border border-emerald-200/50 dark:border-emerald-800/50 p-3">
-                      <div className="flex items-center gap-2 mb-1">
-                        <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                        <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">Dobro</span>
+                  ))}
+                </div>
+
+                {/* Examples */}
+                {section.examples.length > 0 && (
+                  <div className="space-y-6 pt-12 border-t border-border">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="p-2 rounded-xl bg-orange-500/10">
+                        <Eye className="h-6 w-6 text-orange-600" />
                       </div>
-                      <p className="text-xs font-mono text-gray-700 dark:text-gray-300 break-all">{example.good}</p>
+                      <h3 className="text-xl font-semibold uppercase tracking-tight">Detektivska vježba</h3>
+                    </div>
+                    <div className="grid sm:grid-cols-2 gap-6">
+                      {section.examples.map((ex, i) => (
+                        <div key={i} className="space-y-4 contents">
+                          <div className="p-6 rounded-3xl bg-rose-500/5 border border-rose-500/20 group hover:bg-rose-500/10 transition-colors">
+                            <div className="flex items-center gap-2 mb-3 text-rose-600">
+                              <XCircle className="h-5 w-5" />
+                              <span className="text-xs font-semibold uppercase">Izbjegavati</span>
+                            </div>
+                            <p className="font-mono text-sm break-all font-semibold text-rose-700 dark:text-rose-400">{ex.bad}</p>
+                          </div>
+                          <div className="p-6 rounded-3xl bg-emerald-500/5 border border-emerald-500/20 group hover:bg-emerald-500/10 transition-colors">
+                            <div className="flex items-center gap-2 mb-3 text-emerald-600">
+                              <CheckCircle2 className="h-5 w-5" />
+                              <span className="text-xs font-semibold uppercase">Sigurno</span>
+                            </div>
+                            <p className="font-mono text-sm break-all font-semibold text-emerald-700 dark:text-emerald-400">{ex.good}</p>
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-          <CardFooter className="flex flex-col-reverse sm:flex-row justify-between gap-3 p-4 sm:p-6 pt-0">
-            <Button
-              onClick={handlePrevious}
-              disabled={isFirstSection}
-              variant="outline"
-              className="w-full sm:w-auto gap-2 border-gray-200 bg-white/70 font-normal backdrop-blur-sm transition-all duration-200 hover:border-gray-300 hover:bg-white hover:shadow-md dark:border-gray-700 dark:bg-gray-800/70 dark:hover:border-gray-600 dark:hover:bg-gray-800 disabled:opacity-50"
-            >
-              <ChevronLeft className="h-4 w-4" />
-              Nazad
-            </Button>
-            {isLastSection ? (
-              <Link href="/quiz" className="w-full sm:w-auto">
-                <Button className="w-full gap-2 border-0 bg-gradient-to-r from-blue-600 to-blue-500 font-normal text-white shadow-sm transition-all duration-200 hover:from-blue-500 hover:to-blue-400">
-                  <Play className="h-4 w-4" />
-                  Započni kviz
-                </Button>
-              </Link>
-            ) : (
-              <Button
-                onClick={handleNext}
-                className="w-full sm:w-auto gap-2 border-0 bg-gradient-to-r from-indigo-600 to-purple-600 font-normal text-white shadow-sm transition-all duration-200 hover:from-indigo-500 hover:to-purple-500"
-              >
-                Dalje
-                <ChevronRight className="h-4 w-4" />
-              </Button>
-            )}
-          </CardFooter>
-        </Card>
+                )}
 
-        {/* Bottom Navigation */}
-        <div className="flex justify-center">
-          <Link href="/">
-            <Button variant="ghost" className="gap-2 text-gray-500 hover:text-gray-700 font-normal dark:text-gray-400 dark:hover:text-gray-200">
-              <Home className="h-4 w-4" />
-              Povratak na početnu
-            </Button>
-          </Link>
-        </div>
+                <div className="flex flex-col sm:flex-row gap-4 pt-12">
+                  <Button
+                    size="lg"
+                    variant="ghost"
+                    onClick={handlePrevious}
+                    disabled={currentSection === 0}
+                    className="h-14 rounded-2xl text-lg font-semibold flex-1"
+                  >
+                    <ChevronLeft className="mr-2 h-5 w-5" />
+                    Nazad
+                  </Button>
+                  {currentSection === sections.length - 1 ? (
+                    <Link href="/quiz" className="flex-[2]">
+                      <Button size="lg" className="h-14 w-full rounded-2xl text-lg font-semibold bg-indigo-600 shadow-xl shadow-indigo-500/20">
+                        <Play className="mr-2 h-5 w-5" />
+                        Započni kviz
+                      </Button>
+                    </Link>
+                  ) : (
+                    <Button
+                      size="lg"
+                      onClick={handleNext}
+                      className="h-14 rounded-2xl text-lg font-semibold flex-[2] bg-indigo-600 shadow-xl shadow-indigo-500/20 group"
+                    >
+                      Sljedeća lekcija
+                      <ChevronRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </Card>
+        </motion.div>
+      </AnimatePresence>
+
+      <div className="text-center pt-12">
+        <Link href="/">
+          <Button variant="ghost" className="h-14 px-8 rounded-2xl text-lg font-medium text-muted-foreground hover:text-primary">
+            <Home className="mr-2 h-5 w-5" />
+            Povratak na bazu
+          </Button>
+        </Link>
       </div>
     </div>
   );
 }
+
