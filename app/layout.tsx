@@ -16,7 +16,15 @@ export const metadata: Metadata = {
   title: "RTVL Sigurnost | Phishing Edukacija",
   description:
     "Možete li prepoznati phishing napad? Testirajte svoju sposobnost prepoznavanja phishing napada uz interaktivni test namijenjen zaposlenicima Radio Televizije Lukavac.",
-  keywords: ["phishing", "sigurnost", "test", "edukacija", "cyber sigurnost", "RTVL", "Radio Televizija Lukavac"],
+  keywords: [
+    "phishing",
+    "sigurnost",
+    "test",
+    "edukacija",
+    "cyber sigurnost",
+    "RTVL",
+    "Radio Televizija Lukavac",
+  ],
 };
 
 export default function RootLayout({

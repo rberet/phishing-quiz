@@ -26,13 +26,28 @@ const sections = [
     description: 'Digitalni "pecaroši" u vašem sandučiću',
     content: `Email phishing je najstariji i još uvijek najučinkovitiji trik. Napadači kreiraju e-mailove koji do u detalj kopiraju izgled banaka, dostavnih službi ili poznatih platformi.`,
     tips: [
-      { bold: "URL-ovi koji se ne podudaraju", text: "Postavite miš iznad linka bez klikanja." },
-      { bold: "Hitnost", text: "Ako e-mail traži akciju \"SADA\" ili \"ODMAH\", vjerojatno je zamka." },
-      { bold: "Pravopis", text: "Iako su napadači sve bolji, sitne greške su i dalje česte." },
-      { bold: "Pošiljatelj", text: "Provjerite adresu, a ne samo ime pošiljatelja." },
+      {
+        bold: "URL-ovi koji se ne podudaraju",
+        text: "Postavite miš iznad linka bez klikanja.",
+      },
+      {
+        bold: "Hitnost",
+        text: 'Ako e-mail traži akciju "SADA" ili "ODMAH", vjerojatno je zamka.',
+      },
+      {
+        bold: "Pravopis",
+        text: "Iako su napadači sve bolji, sitne greške su i dalje česte.",
+      },
+      {
+        bold: "Pošiljatelj",
+        text: "Provjerite adresu, a ne samo ime pošiljatelja.",
+      },
     ],
     examples: [
-      { bad: "Od: security@paypa1-support.com", good: "Od: security@paypal.com" },
+      {
+        bad: "Od: security@paypa1-support.com",
+        good: "Od: security@paypal.com",
+      },
     ],
   },
   {
@@ -44,12 +59,16 @@ const sections = [
     content: `Napadači koriste "typosquatting" - kupuju domene koje se razlikuju za samo jedno slovo od pravih.`,
     tips: [
       { bold: "Slični znakovi", text: "'0' umjesto 'O', '1' umjesto 'l'." },
-      { bold: "Poddomene", text: "paypal.com.neka-druga-stranica.com - prava domena je zadnja." },
-      { bold: "@ simbol", text: "https://google.com@zlonamjerna-stranica.com vodi na krajnju adresu." },
+      {
+        bold: "Poddomene",
+        text: "paypal.com.neka-druga-stranica.com - prava domena je zadnja.",
+      },
+      {
+        bold: "@ simbol",
+        text: "https://google.com@zlonamjerna-stranica.com vodi na krajnju adresu.",
+      },
     ],
-    examples: [
-      { bad: "micros0ft.com", good: "microsoft.com" },
-    ],
+    examples: [{ bad: "micros0ft.com", good: "microsoft.com" }],
   },
   {
     id: "smishing",
@@ -59,12 +78,24 @@ const sections = [
     description: "Prijevare u vašem džepu",
     content: `Sve više napada seli se na mobilne uređaje. SMS poruke često imaju veći postotak "otvaranja" od e-mailova.`,
     tips: [
-      { bold: "Lažne dostave", text: "\"Vaš paket čeka na carini, platite 2.99€.\"" },
-      { bold: "Bankovni kodovi", text: "Banka vas nikada neće tražiti kod putem SMS-a." },
-      { bold: "Skraćeni linkovi", text: "bit.ly i slični servisi skrivaju pravu destinaciju." },
+      {
+        bold: "Lažne dostave",
+        text: '"Vaš paket čeka na carini, platite 2.99€."',
+      },
+      {
+        bold: "Bankovni kodovi",
+        text: "Banka vas nikada neće tražiti kod putem SMS-a.",
+      },
+      {
+        bold: "Skraćeni linkovi",
+        text: "bit.ly i slični servisi skrivaju pravu destinaciju.",
+      },
     ],
     examples: [
-      { bad: "DPD: Vas paket je spreman. Platite carinu na: bit.ly/dpd-hr-22", good: "Službene obavijesti dolaze putem aplikacije." },
+      {
+        bad: "DPD: Vas paket je spreman. Platite carinu na: bit.ly/dpd-hr-22",
+        good: "Službene obavijesti dolaze putem aplikacije.",
+      },
     ],
   },
   {
@@ -75,12 +106,18 @@ const sections = [
     description: "Glas s druge strane žice",
     content: `Vishing koristi socijalni inženjering uživo. Napadači su često vrlo uvjerljivi i stvaraju atmosferu panike.`,
     tips: [
-      { bold: "Lažna podrška", text: "\"Zovemo iz Microsofta, imate virus.\"" },
+      { bold: "Lažna podrška", text: '"Zovemo iz Microsofta, imate virus."' },
       { bold: "Bankarske krađe", text: "Traženje PIN-a ili tokena telefonom." },
-      { bold: "Prijetnje", text: "Lažno predstavljanje kao policija ili porezna uprava." },
+      {
+        bold: "Prijetnje",
+        text: "Lažno predstavljanje kao policija ili porezna uprava.",
+      },
     ],
     examples: [
-      { bad: "\"Trebamo vaš PIN kako bismo stopirali transakciju\"", good: "Nikada ne dijelite PIN telefonom" },
+      {
+        bad: '"Trebamo vaš PIN kako bismo stopirali transakciju"',
+        good: "Nikada ne dijelite PIN telefonom",
+      },
     ],
   },
   {
@@ -91,12 +128,24 @@ const sections = [
     description: 'Kada "prijatelj" nije prijatelj',
     content: `Društvene mreže su rudnik informacija za napadače. Često koriste kompromitirane profile vaših poznanika.`,
     tips: [
-      { bold: "Hitna pomoć", text: "\"Hej, u nevolji sam, možeš li mi posuditi 50€?\"" },
-      { bold: "Lažne nagradne igre", text: "\"Označi 3 prijatelja i osvoji iPhone.\"" },
-      { bold: "Verifikacija", text: "Lažni zahtjevi za potvrdu profila (plava kvačica)." },
+      {
+        bold: "Hitna pomoć",
+        text: '"Hej, u nevolji sam, možeš li mi posuditi 50€?"',
+      },
+      {
+        bold: "Lažne nagradne igre",
+        text: '"Označi 3 prijatelja i osvoji iPhone."',
+      },
+      {
+        bold: "Verifikacija",
+        text: "Lažni zahtjevi za potvrdu profila (plava kvačica).",
+      },
     ],
     examples: [
-      { bad: "Instagram: \"Vas racun ce biti obrisan. Kliknite ovdje.\"", good: "Obavijesti dolaze u Settings > Security." },
+      {
+        bad: 'Instagram: "Vas racun ce biti obrisan. Kliknite ovdje."',
+        good: "Obavijesti dolaze u Settings > Security.",
+      },
     ],
   },
   {
@@ -107,12 +156,21 @@ const sections = [
     description: "Hakerski napad na ljudsku psihu",
     content: `Ovo nije tehnički napad, već manipulacija ljudima kako bi odali povjerljive informacije.`,
     tips: [
-      { bold: "Pretexting", text: "Stvaranje lažnog scenarija (\"Bok, ja sam novi u IT odjelu...\")." },
-      { bold: "Baiting", text: "Mamac u obliku \"besplatnog\" softvera ili zaraženog USB-a." },
+      {
+        bold: "Pretexting",
+        text: 'Stvaranje lažnog scenarija ("Bok, ja sam novi u IT odjelu...").',
+      },
+      {
+        bold: "Baiting",
+        text: 'Mamac u obliku "besplatnog" softvera ili zaraženog USB-a.',
+      },
       { bold: "BEC", text: "Lažno predstavljanje kao direktor tvrtke." },
     ],
     examples: [
-      { bad: "Direktor: \"Hitno uplati novac dobavljaču, javim se kasnije.\"", good: "Uvijek nazovite i provjerite usmeni nalog." },
+      {
+        bad: 'Direktor: "Hitno uplati novac dobavljaču, javim se kasnije."',
+        good: "Uvijek nazovite i provjerite usmeni nalog.",
+      },
     ],
   },
   {
@@ -123,12 +181,18 @@ const sections = [
     description: "Vaš osobni digitalni tjelohranitelj",
     content: `Dvostruka autentifikacija (2FA) je najjače oružje protiv phishinga. Čak i ako imaju lozinku, ne mogu ući bez drugog faktora.`,
     tips: [
-      { bold: "Aplikacije umjesto SMS-a", text: "Koristite Google Authenticator ili Authy." },
+      {
+        bold: "Aplikacije umjesto SMS-a",
+        text: "Koristite Google Authenticator ili Authy.",
+      },
       { bold: "Sigurnosni ključevi", text: "YubiKey je vrhunac zaštite." },
       { bold: "Backup kodovi", text: "Čuvajte ih na sigurnom (ne na cloudu)." },
     ],
     examples: [
-      { bad: "\"Upišite kod koji vam je stigao na ovaj e-mail\"", good: "Kod upišite isključivo u službenoj aplikaciji" },
+      {
+        bad: '"Upišite kod koji vam je stigao na ovaj e-mail"',
+        good: "Kod upišite isključivo u službenoj aplikaciji",
+      },
     ],
   },
 ];
@@ -154,7 +218,9 @@ export default function LearnPage() {
   return (
     <div
       className="min-h-[calc(100vh-65px)] py-8"
-      style={{ background: "radial-gradient(ellipse at top, #E8F0FE 0%, #FFFFFF 60%)" }}
+      style={{
+        background: "radial-gradient(ellipse at top, #E8F0FE 0%, #FFFFFF 60%)",
+      }}
     >
       <div className="max-w-4xl mx-auto px-4">
         {/* Header */}
@@ -179,12 +245,13 @@ export default function LearnPage() {
             <button
               key={s.id}
               onClick={() => setCurrentSection(i)}
-              className={`w-3 h-3 rounded-full transition-all ${i === currentSection
+              className={`w-3 h-3 rounded-full transition-all ${
+                i === currentSection
                   ? "bg-google-blue scale-125"
                   : i < currentSection
                     ? "bg-google-green"
                     : "bg-google-border"
-                }`}
+              }`}
               aria-label={`Lekcija ${i + 1}: ${s.title}`}
             />
           ))}
@@ -216,9 +283,13 @@ export default function LearnPage() {
               <ul className="space-y-3">
                 {section.tips.map((tip, i) => (
                   <li key={i} className="flex items-start gap-3">
-                    <div className="w-2 h-2 rounded-full mt-2 flex-shrink-0" style={{ backgroundColor: section.color }} />
+                    <div
+                      className="w-2 h-2 rounded-full mt-2 flex-shrink-0"
+                      style={{ backgroundColor: section.color }}
+                    />
                     <p className="text-google-text-primary">
-                      <span className="font-medium">{tip.bold}:</span> {tip.text}
+                      <span className="font-medium">{tip.bold}:</span>{" "}
+                      {tip.text}
                     </p>
                   </li>
                 ))}
@@ -231,7 +302,9 @@ export default function LearnPage() {
                 <div className="p-4 rounded-lg bg-google-red/5 border border-google-red/20">
                   <div className="flex items-center gap-2 mb-2 text-google-red">
                     <XCircle className="w-5 h-5" />
-                    <span className="text-sm font-medium uppercase">Opasno</span>
+                    <span className="text-sm font-medium uppercase">
+                      Opasno
+                    </span>
                   </div>
                   <p className="text-sm font-mono text-google-red">
                     {section.examples[0].bad}
@@ -240,7 +313,9 @@ export default function LearnPage() {
                 <div className="p-4 rounded-lg bg-google-green/5 border border-google-green/20">
                   <div className="flex items-center gap-2 mb-2 text-google-green">
                     <CheckCircle2 className="w-5 h-5" />
-                    <span className="text-sm font-medium uppercase">Sigurno</span>
+                    <span className="text-sm font-medium uppercase">
+                      Sigurno
+                    </span>
                   </div>
                   <p className="text-sm font-mono text-google-green">
                     {section.examples[0].good}
@@ -263,9 +338,7 @@ export default function LearnPage() {
 
             {currentSection === sections.length - 1 ? (
               <Link href="/quiz">
-                <button className="google-btn-primary">
-                  Pokreni test
-                </button>
+                <button className="google-btn-primary">Pokreni test</button>
               </Link>
             ) : (
               <button

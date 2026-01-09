@@ -9,8 +9,12 @@ import { QuizResults } from "@/components/quiz/quiz-results";
 export default function QuizPage() {
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [selectedAnswer, setSelectedAnswer] = useState<"phishing" | "legitimate" | null>(null);
-  const [userAnswers, setUserAnswers] = useState<Array<{ answer: "phishing" | "legitimate"; isCorrect: boolean }>>([]);
+  const [selectedAnswer, setSelectedAnswer] = useState<
+    "phishing" | "legitimate" | null
+  >(null);
+  const [userAnswers, setUserAnswers] = useState<
+    Array<{ answer: "phishing" | "legitimate"; isCorrect: boolean }>
+  >([]);
   const [showExplanation, setShowExplanation] = useState(false);
   const [quizComplete, setQuizComplete] = useState(false);
   const [quizStarted, setQuizStarted] = useState(false);
@@ -55,7 +59,9 @@ export default function QuizPage() {
     // Use the is_phishing field from the database to determine the correct answer
     // is_phishing: true means the example content IS a phishing attempt (correct answer is "phishing")
     // is_phishing: false means the example content is legitimate (correct answer is "legitimate")
-    const correctAnswer = currentQuestion.is_phishing ? "phishing" : "legitimate";
+    const correctAnswer = currentQuestion.is_phishing
+      ? "phishing"
+      : "legitimate";
     const isCorrect = answer === correctAnswer;
 
     if (isCorrect) {
@@ -111,11 +117,16 @@ export default function QuizPage() {
     return (
       <div
         className="min-h-[calc(100vh-65px)] flex items-center justify-center"
-        style={{ background: "radial-gradient(ellipse at top, #E8F0FE 0%, #FFFFFF 60%)" }}
+        style={{
+          background:
+            "radial-gradient(ellipse at top, #E8F0FE 0%, #FFFFFF 60%)",
+        }}
       >
         <div className="text-center space-y-6">
           <Loader2 className="w-14 h-14 text-google-blue animate-spin mx-auto" />
-          <p className="text-google-text-secondary text-lg">Učitavanje pitanja...</p>
+          <p className="text-google-text-secondary text-lg">
+            Učitavanje pitanja...
+          </p>
         </div>
       </div>
     );
@@ -126,7 +137,10 @@ export default function QuizPage() {
     return (
       <div
         className="min-h-[calc(100vh-65px)] flex items-center justify-center px-4 py-12"
-        style={{ background: "radial-gradient(ellipse at top, #E8F0FE 0%, #FFFFFF 60%)" }}
+        style={{
+          background:
+            "radial-gradient(ellipse at top, #E8F0FE 0%, #FFFFFF 60%)",
+        }}
       >
         <div className="max-w-md w-full text-center space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
           <div className="space-y-4">
@@ -139,7 +153,9 @@ export default function QuizPage() {
             <p className="text-google-text-secondary leading-relaxed">
               Unesite ime i e-mail — nije potrebno da budu stvarni — kako bi
               test bio realističniji. Ovi podaci neće napustiti vaš uređaj.{" "}
-              <button className="text-google-blue hover:underline font-medium">Više</button>
+              <button className="text-google-blue hover:underline font-medium">
+                Više
+              </button>
             </p>
           </div>
 
@@ -183,7 +199,10 @@ export default function QuizPage() {
     return (
       <div
         className="min-h-[calc(100vh-65px)] py-8"
-        style={{ background: "radial-gradient(ellipse at top, #E8F0FE 0%, #FFFFFF 60%)" }}
+        style={{
+          background:
+            "radial-gradient(ellipse at top, #E8F0FE 0%, #FFFFFF 60%)",
+        }}
       >
         <QuizResults
           score={score}
@@ -201,11 +220,16 @@ export default function QuizPage() {
     return (
       <div
         className="min-h-[calc(100vh-65px)] flex items-center justify-center"
-        style={{ background: "radial-gradient(ellipse at top, #E8F0FE 0%, #FFFFFF 60%)" }}
+        style={{
+          background:
+            "radial-gradient(ellipse at top, #E8F0FE 0%, #FFFFFF 60%)",
+        }}
       >
         <div className="text-center space-y-4">
           <p className="text-google-red text-lg">Pitanja nisu pronađena.</p>
-          <p className="text-google-text-secondary">Provjerite vezu s bazom podataka.</p>
+          <p className="text-google-text-secondary">
+            Provjerite vezu s bazom podataka.
+          </p>
         </div>
       </div>
     );
@@ -214,13 +238,18 @@ export default function QuizPage() {
   return (
     <div
       className="min-h-[calc(100vh-65px)] py-8"
-      style={{ background: "radial-gradient(ellipse at top, #E8F0FE 0%, #FFFFFF 60%)" }}
+      style={{
+        background: "radial-gradient(ellipse at top, #E8F0FE 0%, #FFFFFF 60%)",
+      }}
     >
       {/* Progress indicator */}
       <div className="w-full py-4 px-6 flex justify-end bg-transparent">
         <div className="flex items-center gap-3 px-5 py-2.5 bg-white/80 backdrop-blur-sm rounded-full border border-google-border shadow-sm">
           <span className="text-google-text-secondary text-sm">
-            Pitanje <span className="text-google-blue font-bold text-base">{currentQuestionIndex + 1}</span>
+            Pitanje{" "}
+            <span className="text-google-blue font-bold text-base">
+              {currentQuestionIndex + 1}
+            </span>
             <span className="text-google-text-secondary mx-1">/</span>
             <span className="font-medium">{questions.length}</span>
           </span>
@@ -234,7 +263,6 @@ export default function QuizPage() {
         onNext={handleNextQuestion}
         showExplanation={showExplanation}
         isCorrect={userAnswers[currentQuestionIndex]?.isCorrect}
-        userName={firstName}
       />
     </div>
   );

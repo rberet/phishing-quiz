@@ -11,7 +11,10 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 md:gap-12">
           {/* Brand Section */}
           <div className="space-y-4">
-            <Link href="/" className="flex items-center gap-3 w-fit hover:opacity-80 transition-opacity">
+            <Link
+              href="/"
+              className="flex items-center gap-3 w-fit hover:opacity-80 transition-opacity"
+            >
               <Image
                 src="/logo-footer-retina-1.png"
                 alt="RTVL Logo"
@@ -21,7 +24,8 @@ export function Footer() {
               />
             </Link>
             <p className="text-google-text-secondary text-sm leading-relaxed">
-              Edukacijski program za zaposlenike Radio Televizije Lukavac. Naučite prepoznati phishing napade.
+              Edukacijski program za zaposlenike Radio Televizije Lukavac.
+              Naučite prepoznati phishing napade.
             </p>
           </div>
 
@@ -32,24 +36,24 @@ export function Footer() {
             </h3>
             <ul className="space-y-3">
               <li>
-                <Link 
-                  href="/quiz" 
+                <Link
+                  href="/quiz"
                   className="text-google-text-secondary hover:text-google-blue transition-colors text-sm"
                 >
                   Pokreni Test
                 </Link>
               </li>
               <li>
-                <Link 
-                  href="/learn" 
+                <Link
+                  href="/learn"
                   className="text-google-text-secondary hover:text-google-blue transition-colors text-sm"
                 >
                   Nauči o Phishingu
                 </Link>
               </li>
               <li>
-                <Link 
-                  href="/leaderboard" 
+                <Link
+                  href="/leaderboard"
                   className="text-google-text-secondary hover:text-google-blue transition-colors text-sm"
                 >
                   Ljestvica
@@ -65,17 +69,17 @@ export function Footer() {
             </h3>
             <ul className="space-y-3">
               <li>
-                <Link 
-                  href="/learn" 
+                <Link
+                  href="/learn"
                   className="text-google-text-secondary hover:text-google-blue transition-colors text-sm"
                 >
                   Edukativni Sadržaj
                 </Link>
               </li>
               <li>
-                <a 
-                  href="https://rberet.com/" 
-                  target="_blank" 
+                <a
+                  href="https://rberet.com/"
+                  target="_blank"
                   rel="noopener noreferrer"
                   className="text-google-text-secondary hover:text-google-blue transition-colors text-sm"
                 >
@@ -83,8 +87,8 @@ export function Footer() {
                 </a>
               </li>
               <li>
-                <Link 
-                  href="/admin" 
+                <Link
+                  href="/admin"
                   className="text-google-text-secondary hover:text-google-blue transition-colors text-sm"
                 >
                   Admin Panel
@@ -129,24 +133,25 @@ export function Footer() {
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-google-text-secondary text-sm text-center md:text-left">
               © {new Date().getFullYear()} RTVL Sigurnost. Razvio{" "}
-              <a 
-                href="https://rberet.com/" 
-                target="_blank" 
+              <a
+                href="https://rberet.com/"
+                target="_blank"
                 rel="noopener noreferrer"
                 className="font-semibold text-google-text-primary hover:text-google-blue transition-colors"
               >
                 Redberet
-              </a>.
+              </a>
+              .
             </p>
             <div className="flex items-center gap-6">
-              <Link 
-                href="/privacy" 
+              <Link
+                href="/privacy"
                 className="text-google-text-secondary hover:text-google-blue transition-colors text-sm"
               >
                 Privatnost
               </Link>
-              <Link 
-                href="/terms" 
+              <Link
+                href="/terms"
                 className="text-google-text-secondary hover:text-google-blue transition-colors text-sm"
               >
                 Uvjeti Korištenja

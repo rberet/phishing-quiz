@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const ResizablePanelGroup = ({
   className,
   ...props
-// @ts-ignore - react-resizable-panels types
+  // @ts-ignore - react-resizable-panels types
 }: React.ComponentProps<typeof ResizablePrimitive.PanelGroup>) => (
   // @ts-ignore - react-resizable-panels types
   <ResizablePrimitive.PanelGroup
@@ -26,7 +26,7 @@ const ResizableHandle = ({
   withHandle,
   className,
   ...props
-// @ts-ignore - react-resizable-panels types
+  // @ts-ignore - react-resizable-panels types
 }: React.ComponentProps<typeof ResizablePrimitive.PanelResizeHandle> & {
   withHandle?: boolean;
 }) => (
@@ -44,7 +44,7 @@ const ResizableHandle = ({
       </div>
     )}
     {/* @ts-ignore - react-resizable-panels types */}
-    </ResizablePrimitive.PanelResizeHandle>
-  );
+  </ResizablePrimitive.PanelResizeHandle>
+);
 
 export { ResizablePanelGroup, ResizablePanel, ResizableHandle };

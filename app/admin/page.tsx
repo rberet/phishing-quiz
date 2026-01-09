@@ -1,7 +1,15 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { supabase, QuizQuestion, QuizAttempt, SmtpSettings, EmailCampaign, CampaignRecipient, EmployeeVote } from "@/lib/supabase";
+import {
+  supabase,
+  QuizQuestion,
+  QuizAttempt,
+  SmtpSettings,
+  EmailCampaign,
+  CampaignRecipient,
+  EmployeeVote,
+} from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -42,7 +50,9 @@ export default function AdminPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
-  const [activeTab, setActiveTab] = useState<"questions" | "results" | "smtp" | "campaigns" | "analytics">("questions");
+  const [activeTab, setActiveTab] = useState<
+    "questions" | "results" | "smtp" | "campaigns" | "analytics"
+  >("questions");
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -59,7 +69,9 @@ export default function AdminPage() {
 
   // Email Campaigns State
   const [campaigns, setCampaigns] = useState<EmailCampaign[]>([]);
-  const [campaignRecipients, setCampaignRecipients] = useState<CampaignRecipient[]>([]);
+  const [campaignRecipients, setCampaignRecipients] = useState<
+    CampaignRecipient[]
+  >([]);
   const [votes, setVotes] = useState<EmployeeVote[]>([]);
   const [selectedCampaign, setSelectedCampaign] = useState<string | null>(null);
   const [campaignForm, setCampaignForm] = useState({
@@ -89,7 +101,13 @@ export default function AdminPage() {
   }, []);
 
   const loadData = async () => {
-    await Promise.all([loadQuestions(), loadAttempts(), loadSmtpSettings(), loadCampaigns(), loadVotes()]);
+    await Promise.all([
+      loadQuestions(),
+      loadAttempts(),
+      loadSmtpSettings(),
+      loadCampaigns(),
+      loadVotes(),
+    ]);
   };
 
   const loadQuestions = async () => {
@@ -155,7 +173,7 @@ export default function AdminPage() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // Authenticate against database
     const { data, error } = await supabase
       .from("admin_users")
@@ -304,9 +322,7 @@ export default function AdminPage() {
         toast.error("Greška pri ažuriranju SMTP postavki");
       }
     } else {
-      const { error } = await supabase
-        .from("smtp_settings")
-        .insert([smtpData]);
+      const { error } = await supabase.from("smtp_settings").insert([smtpData]);
       if (!error) {
         toast.success("SMTP postavke spremljene");
         loadSmtpSettings();
@@ -320,21 +336,23 @@ export default function AdminPage() {
   const handleCreateCampaign = async () => {
     const { data, error } = await supabase
       .from("email_campaigns")
-      .insert([{
-        name: campaignForm.name,
-        subject: campaignForm.subject,
-        body: campaignForm.body,
-        campaign_type: "employee_of_month",
-        month_year: campaignForm.month_year,
-        status: "draft",
-        total_recipients: attempts.length,
-      }])
+      .insert([
+        {
+          name: campaignForm.name,
+          subject: campaignForm.subject,
+          body: campaignForm.body,
+          campaign_type: "employee_of_month",
+          month_year: campaignForm.month_year,
+          status: "draft",
+          total_recipients: attempts.length,
+        },
+      ])
       .select()
       .single();
 
     if (!error && data) {
       // Add all participants as recipients
-      const recipients = attempts.map(a => ({
+      const recipients = attempts.map((a) => ({
         campaign_id: data.id,
         participant_id: a.id,
         email: a.email,
@@ -355,7 +373,12 @@ export default function AdminPage() {
       return;
     }
 
-    if (!confirm("Jeste li sigurni da želite poslati kampanju? Emailovi će se slati u intervalima tijekom 7 dana.")) return;
+    if (
+      !confirm(
+        "Jeste li sigurni da želite poslati kampanju? Emailovi će se slati u intervalima tijekom 7 dana.",
+      )
+    )
+      return;
 
     // Update campaign status
     await supabase
@@ -373,11 +396,11 @@ export default function AdminPage() {
     if (recipients) {
       // Simulate sending emails over 7 days (in batches)
       const batchSize = Math.ceil(recipients.length / 7);
-      
+
       for (let i = 0; i < recipients.length; i++) {
         const sendDate = new Date();
         sendDate.setDate(sendDate.getDate() + Math.floor(i / batchSize));
-        
+
         await supabase
           .from("campaign_recipients")
           .update({ sent_at: sendDate.toISOString() })
@@ -401,9 +424,9 @@ export default function AdminPage() {
       .eq("id", recipientId);
 
     // Update campaign click count
-    const recipient = campaignRecipients.find(r => r.id === recipientId);
+    const recipient = campaignRecipients.find((r) => r.id === recipientId);
     if (recipient) {
-      const campaign = campaigns.find(c => c.id === recipient.campaign_id);
+      const campaign = campaigns.find((c) => c.id === recipient.campaign_id);
       if (campaign) {
         await supabase
           .from("email_campaigns")
@@ -420,15 +443,29 @@ export default function AdminPage() {
   // Calculate analytics
   const getAnalytics = () => {
     const totalParticipants = attempts.length;
-    const uniqueEmails = new Set(attempts.map(a => a.email)).size;
-    const avgScore = attempts.length > 0 
-      ? Math.round(attempts.reduce((sum, a) => sum + a.percentage, 0) / attempts.length) 
-      : 0;
+    const uniqueEmails = new Set(attempts.map((a) => a.email)).size;
+    const avgScore =
+      attempts.length > 0
+        ? Math.round(
+            attempts.reduce((sum, a) => sum + a.percentage, 0) /
+              attempts.length,
+          )
+        : 0;
     const totalCampaigns = campaigns.length;
-    const totalClicks = campaigns.reduce((sum, c) => sum + (c.total_clicked || 0), 0);
+    const totalClicks = campaigns.reduce(
+      (sum, c) => sum + (c.total_clicked || 0),
+      0,
+    );
     const totalVotes = votes.length;
 
-    return { totalParticipants, uniqueEmails, avgScore, totalCampaigns, totalClicks, totalVotes };
+    return {
+      totalParticipants,
+      uniqueEmails,
+      avgScore,
+      totalCampaigns,
+      totalClicks,
+      totalVotes,
+    };
   };
 
   const analytics = getAnalytics();
@@ -438,7 +475,10 @@ export default function AdminPage() {
     return (
       <div
         className="min-h-[calc(100vh-65px)] flex items-center justify-center px-4"
-        style={{ background: "radial-gradient(ellipse at top, #E8F0FE 0%, #FFFFFF 60%)" }}
+        style={{
+          background:
+            "radial-gradient(ellipse at top, #E8F0FE 0%, #FFFFFF 60%)",
+        }}
       >
         <div className="w-full max-w-md">
           <div className="bg-white border border-google-border rounded-xl p-8 shadow-sm">
@@ -500,7 +540,9 @@ export default function AdminPage() {
   return (
     <div
       className="min-h-[calc(100vh-65px)] py-8"
-      style={{ background: "radial-gradient(ellipse at top, #E8F0FE 0%, #FFFFFF 60%)" }}
+      style={{
+        background: "radial-gradient(ellipse at top, #E8F0FE 0%, #FFFFFF 60%)",
+      }}
     >
       <div className="max-w-7xl mx-auto px-4">
         {/* Header */}
@@ -535,42 +577,54 @@ export default function AdminPage() {
               <Users className="w-4 h-4" />
               <span className="text-xs">Sudionici</span>
             </div>
-            <p className="text-2xl font-medium text-google-text-primary">{analytics.totalParticipants}</p>
+            <p className="text-2xl font-medium text-google-text-primary">
+              {analytics.totalParticipants}
+            </p>
           </div>
           <div className="bg-white border border-google-border rounded-xl p-4">
             <div className="flex items-center gap-2 text-google-text-secondary mb-1">
               <Mail className="w-4 h-4" />
               <span className="text-xs">Emailova</span>
             </div>
-            <p className="text-2xl font-medium text-google-text-primary">{analytics.uniqueEmails}</p>
+            <p className="text-2xl font-medium text-google-text-primary">
+              {analytics.uniqueEmails}
+            </p>
           </div>
           <div className="bg-white border border-google-border rounded-xl p-4">
             <div className="flex items-center gap-2 text-google-text-secondary mb-1">
               <TrendingUp className="w-4 h-4" />
               <span className="text-xs">Prosječan rezultat</span>
             </div>
-            <p className="text-2xl font-medium text-google-blue">{analytics.avgScore}%</p>
+            <p className="text-2xl font-medium text-google-blue">
+              {analytics.avgScore}%
+            </p>
           </div>
           <div className="bg-white border border-google-border rounded-xl p-4">
             <div className="flex items-center gap-2 text-google-text-secondary mb-1">
               <Send className="w-4 h-4" />
               <span className="text-xs">Kampanje</span>
             </div>
-            <p className="text-2xl font-medium text-google-text-primary">{analytics.totalCampaigns}</p>
+            <p className="text-2xl font-medium text-google-text-primary">
+              {analytics.totalCampaigns}
+            </p>
           </div>
           <div className="bg-white border border-google-border rounded-xl p-4">
             <div className="flex items-center gap-2 text-google-text-secondary mb-1">
               <MousePointer className="w-4 h-4" />
               <span className="text-xs">Klikovi</span>
             </div>
-            <p className="text-2xl font-medium text-google-green">{analytics.totalClicks}</p>
+            <p className="text-2xl font-medium text-google-green">
+              {analytics.totalClicks}
+            </p>
           </div>
           <div className="bg-white border border-google-border rounded-xl p-4">
             <div className="flex items-center gap-2 text-google-text-secondary mb-1">
               <Award className="w-4 h-4" />
               <span className="text-xs">Glasovi</span>
             </div>
-            <p className="text-2xl font-medium text-google-yellow">{analytics.totalVotes}</p>
+            <p className="text-2xl font-medium text-google-yellow">
+              {analytics.totalVotes}
+            </p>
           </div>
         </div>
 
@@ -578,50 +632,55 @@ export default function AdminPage() {
         <div className="flex flex-wrap gap-2 mb-6">
           <button
             onClick={() => setActiveTab("questions")}
-            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${activeTab === "questions"
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+              activeTab === "questions"
                 ? "bg-google-blue text-white"
                 : "bg-white border border-google-border text-google-text-secondary hover:bg-gray-50"
-              }`}
+            }`}
           >
             <Database className="w-4 h-4 inline mr-2" />
             Pitanja ({questions.length})
           </button>
           <button
             onClick={() => setActiveTab("results")}
-            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${activeTab === "results"
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+              activeTab === "results"
                 ? "bg-google-blue text-white"
                 : "bg-white border border-google-border text-google-text-secondary hover:bg-gray-50"
-              }`}
+            }`}
           >
             <BarChart3 className="w-4 h-4 inline mr-2" />
             Rezultati ({attempts.length})
           </button>
           <button
             onClick={() => setActiveTab("smtp")}
-            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${activeTab === "smtp"
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+              activeTab === "smtp"
                 ? "bg-google-blue text-white"
                 : "bg-white border border-google-border text-google-text-secondary hover:bg-gray-50"
-              }`}
+            }`}
           >
             <Mail className="w-4 h-4 inline mr-2" />
             SMTP Postavke
           </button>
           <button
             onClick={() => setActiveTab("campaigns")}
-            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${activeTab === "campaigns"
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+              activeTab === "campaigns"
                 ? "bg-google-blue text-white"
                 : "bg-white border border-google-border text-google-text-secondary hover:bg-gray-50"
-              }`}
+            }`}
           >
             <Send className="w-4 h-4 inline mr-2" />
             Email Kampanje ({campaigns.length})
           </button>
           <button
             onClick={() => setActiveTab("analytics")}
-            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${activeTab === "analytics"
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+              activeTab === "analytics"
                 ? "bg-google-blue text-white"
                 : "bg-white border border-google-border text-google-text-secondary hover:bg-gray-50"
-              }`}
+            }`}
           >
             <Award className="w-4 h-4 inline mr-2" />
             Glasanje & Analitika
@@ -634,7 +693,11 @@ export default function AdminPage() {
             {/* Question Form */}
             <div className="bg-white border border-google-border rounded-xl p-6">
               <h2 className="text-lg font-medium text-google-text-primary flex items-center gap-2 mb-6">
-                {isEditing ? <Edit2 className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+                {isEditing ? (
+                  <Edit2 className="w-5 h-5" />
+                ) : (
+                  <Plus className="w-5 h-5" />
+                )}
                 {isEditing ? "Uredi pitanje" : "Novo pitanje"}
               </h2>
 
@@ -646,7 +709,12 @@ export default function AdminPage() {
                     </Label>
                     <Input
                       value={formData.question_text}
-                      onChange={(e) => setFormData({ ...formData, question_text: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          question_text: e.target.value,
+                        })
+                      }
                       className="google-input mt-1"
                       placeholder="Npr. Da li je ovaj e-mail pokušaj phishinga?"
                       required
@@ -654,10 +722,17 @@ export default function AdminPage() {
                   </div>
                   <div className="grid grid-cols-3 gap-2">
                     <div>
-                      <Label className="text-sm text-google-text-secondary">Težina</Label>
+                      <Label className="text-sm text-google-text-secondary">
+                        Težina
+                      </Label>
                       <select
                         value={formData.difficulty}
-                        onChange={(e) => setFormData({ ...formData, difficulty: e.target.value })}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            difficulty: e.target.value,
+                          })
+                        }
                         className="google-input mt-1"
                       >
                         <option value="easy">Lagano</option>
@@ -666,10 +741,14 @@ export default function AdminPage() {
                       </select>
                     </div>
                     <div>
-                      <Label className="text-sm text-google-text-secondary">Kategorija</Label>
+                      <Label className="text-sm text-google-text-secondary">
+                        Kategorija
+                      </Label>
                       <select
                         value={formData.category}
-                        onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                        onChange={(e) =>
+                          setFormData({ ...formData, category: e.target.value })
+                        }
                         className="google-input mt-1"
                       >
                         <option value="email">E-mail</option>
@@ -679,10 +758,17 @@ export default function AdminPage() {
                       </select>
                     </div>
                     <div>
-                      <Label className="text-sm text-google-text-secondary">Točan odgovor</Label>
+                      <Label className="text-sm text-google-text-secondary">
+                        Točan odgovor
+                      </Label>
                       <select
                         value={formData.correct_answer}
-                        onChange={(e) => setFormData({ ...formData, correct_answer: e.target.value })}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            correct_answer: e.target.value,
+                          })
+                        }
                         className="google-input mt-1"
                       >
                         <option value="0">Phishing</option>
@@ -698,7 +784,12 @@ export default function AdminPage() {
                   </Label>
                   <Textarea
                     value={formData.example_content}
-                    onChange={(e) => setFormData({ ...formData, example_content: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        example_content: e.target.value,
+                      })
+                    }
                     className="google-input mt-1 min-h-[120px] font-mono text-sm"
                     placeholder="Od: sender@example.com&#10;Predmet: Važna obavijest&#10;&#10;Sadržaj poruke..."
                     required
@@ -711,7 +802,9 @@ export default function AdminPage() {
                   </Label>
                   <Textarea
                     value={formData.explanation}
-                    onChange={(e) => setFormData({ ...formData, explanation: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, explanation: e.target.value })
+                    }
                     className="google-input mt-1"
                     placeholder="Zašto je ovo phishing / legitimna poruka..."
                     required
@@ -738,36 +831,65 @@ export default function AdminPage() {
               <table className="w-full">
                 <thead className="bg-gray-50 border-b border-google-border">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">#</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">Pitanje</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">Kategorija</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">Težina</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-google-text-secondary uppercase">Akcije</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
+                      #
+                    </th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
+                      Pitanje
+                    </th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
+                      Kategorija
+                    </th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
+                      Težina
+                    </th>
+                    <th className="px-4 py-3 text-right text-xs font-medium text-google-text-secondary uppercase">
+                      Akcije
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-google-border">
                   {questions.map((q) => (
                     <tr key={q.id} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 text-google-text-primary font-medium">{q.order_number}</td>
-                      <td className="px-4 py-3 text-google-text-primary max-w-xs truncate">{q.question_text}</td>
+                      <td className="px-4 py-3 text-google-text-primary font-medium">
+                        {q.order_number}
+                      </td>
+                      <td className="px-4 py-3 text-google-text-primary max-w-xs truncate">
+                        {q.question_text}
+                      </td>
                       <td className="px-4 py-3">
                         <span className="px-2 py-1 text-xs font-medium bg-google-blue/10 text-google-blue rounded-full">
                           {q.category}
                         </span>
                       </td>
                       <td className="px-4 py-3">
-                        <span className={`px-2 py-1 text-xs font-medium rounded-full ${q.difficulty === "easy" ? "bg-google-green/10 text-google-green" :
-                            q.difficulty === "medium" ? "bg-google-yellow/10 text-google-yellow" :
-                              "bg-google-red/10 text-google-red"
-                          }`}>
-                          {q.difficulty === "easy" ? "Lagano" : q.difficulty === "medium" ? "Srednje" : "Teško"}
+                        <span
+                          className={`px-2 py-1 text-xs font-medium rounded-full ${
+                            q.difficulty === "easy"
+                              ? "bg-google-green/10 text-google-green"
+                              : q.difficulty === "medium"
+                                ? "bg-google-yellow/10 text-google-yellow"
+                                : "bg-google-red/10 text-google-red"
+                          }`}
+                        >
+                          {q.difficulty === "easy"
+                            ? "Lagano"
+                            : q.difficulty === "medium"
+                              ? "Srednje"
+                              : "Teško"}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <button onClick={() => handleEdit(q)} className="p-2 text-google-blue hover:bg-google-blue/10 rounded-lg">
+                        <button
+                          onClick={() => handleEdit(q)}
+                          className="p-2 text-google-blue hover:bg-google-blue/10 rounded-lg"
+                        >
                           <Edit2 className="w-4 h-4" />
                         </button>
-                        <button onClick={() => handleDelete(q.id)} className="p-2 text-google-red hover:bg-google-red/10 rounded-lg ml-1">
+                        <button
+                          onClick={() => handleDelete(q.id)}
+                          className="p-2 text-google-red hover:bg-google-red/10 rounded-lg ml-1"
+                        >
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </td>
@@ -786,38 +908,66 @@ export default function AdminPage() {
               <table className="w-full">
                 <thead className="bg-gray-50 border-b border-google-border">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">Ime</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">Email</th>
-                    <th className="px-4 py-3 text-center text-xs font-medium text-google-text-secondary uppercase">Rezultat</th>
-                    <th className="px-4 py-3 text-center text-xs font-medium text-google-text-secondary uppercase">Vrijeme</th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">Datum</th>
-                    <th className="px-4 py-3 text-right text-xs font-medium text-google-text-secondary uppercase">Akcije</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
+                      Ime
+                    </th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
+                      Email
+                    </th>
+                    <th className="px-4 py-3 text-center text-xs font-medium text-google-text-secondary uppercase">
+                      Rezultat
+                    </th>
+                    <th className="px-4 py-3 text-center text-xs font-medium text-google-text-secondary uppercase">
+                      Vrijeme
+                    </th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
+                      Datum
+                    </th>
+                    <th className="px-4 py-3 text-right text-xs font-medium text-google-text-secondary uppercase">
+                      Akcije
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-google-border">
                   {attempts.map((a) => (
                     <tr key={a.id} className="hover:bg-gray-50">
                       <td className="px-4 py-3">
-                        <p className="font-medium text-google-text-primary">{a.first_name}</p>
+                        <p className="font-medium text-google-text-primary">
+                          {a.first_name}
+                        </p>
                       </td>
                       <td className="px-4 py-3">
-                        <p className="text-sm text-google-text-secondary">{a.email}</p>
+                        <p className="text-sm text-google-text-secondary">
+                          {a.email}
+                        </p>
                       </td>
                       <td className="px-4 py-3 text-center">
-                        <span className={`text-lg font-medium ${a.percentage >= 80 ? "text-google-green" :
-                            a.percentage >= 50 ? "text-google-blue" : "text-google-red"
-                          }`}>
+                        <span
+                          className={`text-lg font-medium ${
+                            a.percentage >= 80
+                              ? "text-google-green"
+                              : a.percentage >= 50
+                                ? "text-google-blue"
+                                : "text-google-red"
+                          }`}
+                        >
                           {a.percentage.toFixed(0)}%
                         </span>
                       </td>
                       <td className="px-4 py-3 text-center text-google-text-secondary">
-                        {Math.floor(a.time_taken_seconds / 60)}m {a.time_taken_seconds % 60}s
+                        {Math.floor(a.time_taken_seconds / 60)}m{" "}
+                        {a.time_taken_seconds % 60}s
                       </td>
                       <td className="px-4 py-3 text-google-text-secondary">
-                        {format(new Date(a.completed_at), "d.M.yyyy. HH:mm", { locale: hr })}
+                        {format(new Date(a.completed_at), "d.M.yyyy. HH:mm", {
+                          locale: hr,
+                        })}
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <button onClick={() => handleDeleteAttempt(a.id)} className="p-2 text-google-red hover:bg-google-red/10 rounded-lg">
+                        <button
+                          onClick={() => handleDeleteAttempt(a.id)}
+                          className="p-2 text-google-red hover:bg-google-red/10 rounded-lg"
+                        >
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </td>
@@ -840,20 +990,28 @@ export default function AdminPage() {
             <form onSubmit={handleSaveSmtp} className="space-y-4 max-w-2xl">
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-sm text-google-text-secondary">SMTP Host</Label>
+                  <Label className="text-sm text-google-text-secondary">
+                    SMTP Host
+                  </Label>
                   <Input
                     value={smtpForm.host}
-                    onChange={(e) => setSmtpForm({ ...smtpForm, host: e.target.value })}
+                    onChange={(e) =>
+                      setSmtpForm({ ...smtpForm, host: e.target.value })
+                    }
                     className="google-input mt-1"
                     placeholder="smtp.gmail.com"
                     required
                   />
                 </div>
                 <div>
-                  <Label className="text-sm text-google-text-secondary">Port</Label>
+                  <Label className="text-sm text-google-text-secondary">
+                    Port
+                  </Label>
                   <Input
                     value={smtpForm.port}
-                    onChange={(e) => setSmtpForm({ ...smtpForm, port: e.target.value })}
+                    onChange={(e) =>
+                      setSmtpForm({ ...smtpForm, port: e.target.value })
+                    }
                     className="google-input mt-1"
                     placeholder="587"
                     required
@@ -863,21 +1021,29 @@ export default function AdminPage() {
 
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-sm text-google-text-secondary">Korisničko ime</Label>
+                  <Label className="text-sm text-google-text-secondary">
+                    Korisničko ime
+                  </Label>
                   <Input
                     value={smtpForm.username}
-                    onChange={(e) => setSmtpForm({ ...smtpForm, username: e.target.value })}
+                    onChange={(e) =>
+                      setSmtpForm({ ...smtpForm, username: e.target.value })
+                    }
                     className="google-input mt-1"
                     placeholder="your-email@gmail.com"
                     required
                   />
                 </div>
                 <div>
-                  <Label className="text-sm text-google-text-secondary">Lozinka / App Password</Label>
+                  <Label className="text-sm text-google-text-secondary">
+                    Lozinka / App Password
+                  </Label>
                   <Input
                     type="password"
                     value={smtpForm.password}
-                    onChange={(e) => setSmtpForm({ ...smtpForm, password: e.target.value })}
+                    onChange={(e) =>
+                      setSmtpForm({ ...smtpForm, password: e.target.value })
+                    }
                     className="google-input mt-1"
                     placeholder="••••••••••••"
                     required
@@ -887,20 +1053,28 @@ export default function AdminPage() {
 
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-sm text-google-text-secondary">Email pošiljatelja</Label>
+                  <Label className="text-sm text-google-text-secondary">
+                    Email pošiljatelja
+                  </Label>
                   <Input
                     value={smtpForm.from_email}
-                    onChange={(e) => setSmtpForm({ ...smtpForm, from_email: e.target.value })}
+                    onChange={(e) =>
+                      setSmtpForm({ ...smtpForm, from_email: e.target.value })
+                    }
                     className="google-input mt-1"
                     placeholder="noreply@rtvl.ba"
                     required
                   />
                 </div>
                 <div>
-                  <Label className="text-sm text-google-text-secondary">Ime pošiljatelja</Label>
+                  <Label className="text-sm text-google-text-secondary">
+                    Ime pošiljatelja
+                  </Label>
                   <Input
                     value={smtpForm.from_name}
-                    onChange={(e) => setSmtpForm({ ...smtpForm, from_name: e.target.value })}
+                    onChange={(e) =>
+                      setSmtpForm({ ...smtpForm, from_name: e.target.value })
+                    }
                     className="google-input mt-1"
                     placeholder="RTVL Sigurnost"
                     required
@@ -937,18 +1111,32 @@ export default function AdminPage() {
               <div className="space-y-4 max-w-2xl">
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
-                    <Label className="text-sm text-google-text-secondary">Naziv kampanje</Label>
+                    <Label className="text-sm text-google-text-secondary">
+                      Naziv kampanje
+                    </Label>
                     <Input
                       value={campaignForm.name}
-                      onChange={(e) => setCampaignForm({ ...campaignForm, name: e.target.value })}
+                      onChange={(e) =>
+                        setCampaignForm({
+                          ...campaignForm,
+                          name: e.target.value,
+                        })
+                      }
                       className="google-input mt-1"
                     />
                   </div>
                   <div>
-                    <Label className="text-sm text-google-text-secondary">Mjesec/Godina</Label>
+                    <Label className="text-sm text-google-text-secondary">
+                      Mjesec/Godina
+                    </Label>
                     <Input
                       value={campaignForm.month_year}
-                      onChange={(e) => setCampaignForm({ ...campaignForm, month_year: e.target.value })}
+                      onChange={(e) =>
+                        setCampaignForm({
+                          ...campaignForm,
+                          month_year: e.target.value,
+                        })
+                      }
                       className="google-input mt-1"
                       placeholder="januar-2026"
                     />
@@ -956,26 +1144,40 @@ export default function AdminPage() {
                 </div>
 
                 <div>
-                  <Label className="text-sm text-google-text-secondary">Predmet emaila</Label>
+                  <Label className="text-sm text-google-text-secondary">
+                    Predmet emaila
+                  </Label>
                   <Input
                     value={campaignForm.subject}
-                    onChange={(e) => setCampaignForm({ ...campaignForm, subject: e.target.value })}
+                    onChange={(e) =>
+                      setCampaignForm({
+                        ...campaignForm,
+                        subject: e.target.value,
+                      })
+                    }
                     className="google-input mt-1"
                   />
                 </div>
 
                 <div>
-                  <Label className="text-sm text-google-text-secondary">Tijelo emaila</Label>
+                  <Label className="text-sm text-google-text-secondary">
+                    Tijelo emaila
+                  </Label>
                   <Textarea
                     value={campaignForm.body}
-                    onChange={(e) => setCampaignForm({ ...campaignForm, body: e.target.value })}
+                    onChange={(e) =>
+                      setCampaignForm({ ...campaignForm, body: e.target.value })
+                    }
                     className="google-input mt-1 min-h-[150px]"
                     placeholder="Koristi {{ime}} za ime primatelja, {{link}} za tracking link"
                   />
                 </div>
 
                 <div className="flex items-center gap-4 pt-2">
-                  <Button onClick={handleCreateCampaign} className="google-btn-primary">
+                  <Button
+                    onClick={handleCreateCampaign}
+                    className="google-btn-primary"
+                  >
                     <Plus className="w-4 h-4 mr-2" />
                     Kreiraj kampanju ({attempts.length} primatelja)
                   </Button>
@@ -986,15 +1188,21 @@ export default function AdminPage() {
             {/* Campaigns List */}
             <div className="bg-white border border-google-border rounded-xl overflow-hidden">
               <div className="p-4 border-b border-google-border">
-                <h3 className="font-medium text-google-text-primary">Kreirane kampanje</h3>
+                <h3 className="font-medium text-google-text-primary">
+                  Kreirane kampanje
+                </h3>
               </div>
               <div className="divide-y divide-google-border">
                 {campaigns.map((c) => (
                   <div key={c.id} className="p-4 hover:bg-gray-50">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h4 className="font-medium text-google-text-primary">{c.name}</h4>
-                        <p className="text-sm text-google-text-secondary">{c.subject}</p>
+                        <h4 className="font-medium text-google-text-primary">
+                          {c.name}
+                        </h4>
+                        <p className="text-sm text-google-text-secondary">
+                          {c.subject}
+                        </p>
                         <div className="flex items-center gap-4 mt-2 text-xs text-google-text-secondary">
                           <span className="flex items-center gap-1">
                             <Users className="w-3 h-3" />
@@ -1006,23 +1214,34 @@ export default function AdminPage() {
                           </span>
                           <span className="flex items-center gap-1">
                             <Calendar className="w-3 h-3" />
-                            {format(new Date(c.created_at), "d.M.yyyy.", { locale: hr })}
+                            {format(new Date(c.created_at), "d.M.yyyy.", {
+                              locale: hr,
+                            })}
                           </span>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className={`px-3 py-1 text-xs font-medium rounded-full ${
-                          c.status === 'sent' ? 'bg-google-green/10 text-google-green' :
-                          c.status === 'sending' ? 'bg-google-yellow/10 text-google-yellow' :
-                          c.status === 'draft' ? 'bg-gray-100 text-google-text-secondary' :
-                          'bg-google-red/10 text-google-red'
-                        }`}>
-                          {c.status === 'sent' ? 'Poslano' : 
-                           c.status === 'sending' ? 'Slanje...' : 
-                           c.status === 'draft' ? 'Nacrt' : c.status}
+                        <span
+                          className={`px-3 py-1 text-xs font-medium rounded-full ${
+                            c.status === "sent"
+                              ? "bg-google-green/10 text-google-green"
+                              : c.status === "sending"
+                                ? "bg-google-yellow/10 text-google-yellow"
+                                : c.status === "draft"
+                                  ? "bg-gray-100 text-google-text-secondary"
+                                  : "bg-google-red/10 text-google-red"
+                          }`}
+                        >
+                          {c.status === "sent"
+                            ? "Poslano"
+                            : c.status === "sending"
+                              ? "Slanje..."
+                              : c.status === "draft"
+                                ? "Nacrt"
+                                : c.status}
                         </span>
-                        {c.status === 'draft' && (
-                          <Button 
+                        {c.status === "draft" && (
+                          <Button
                             onClick={() => handleSendCampaign(c.id)}
                             className="google-btn-primary text-sm"
                             size="sm"
@@ -1031,7 +1250,7 @@ export default function AdminPage() {
                             Pošalji (7 dana)
                           </Button>
                         )}
-                        <Button 
+                        <Button
                           variant="outline"
                           size="sm"
                           onClick={() => {
@@ -1046,56 +1265,79 @@ export default function AdminPage() {
                     </div>
 
                     {/* Campaign Recipients Detail */}
-                    {selectedCampaign === c.id && campaignRecipients.length > 0 && (
-                      <div className="mt-4 pt-4 border-t border-google-border">
-                        <h5 className="text-sm font-medium text-google-text-secondary mb-3">Primatelji i analitika</h5>
-                        <div className="max-h-60 overflow-y-auto">
-                          <table className="w-full text-sm">
-                            <thead className="bg-gray-50">
-                              <tr>
-                                <th className="px-3 py-2 text-left text-xs text-google-text-secondary">Ime</th>
-                                <th className="px-3 py-2 text-left text-xs text-google-text-secondary">Email</th>
-                                <th className="px-3 py-2 text-center text-xs text-google-text-secondary">Poslano</th>
-                                <th className="px-3 py-2 text-center text-xs text-google-text-secondary">Kliknuto</th>
-                                <th className="px-3 py-2 text-right text-xs text-google-text-secondary">Akcija</th>
-                              </tr>
-                            </thead>
-                            <tbody className="divide-y divide-google-border">
-                              {campaignRecipients.map((r) => (
-                                <tr key={r.id}>
-                                  <td className="px-3 py-2">{r.first_name}</td>
-                                  <td className="px-3 py-2 text-google-text-secondary">{r.email}</td>
-                                  <td className="px-3 py-2 text-center">
-                                    {r.sent_at ? (
-                                      <CheckCircle2 className="w-4 h-4 text-google-green inline" />
-                                    ) : (
-                                      <Clock className="w-4 h-4 text-google-text-secondary inline" />
-                                    )}
-                                  </td>
-                                  <td className="px-3 py-2 text-center">
-                                    {r.clicked_at ? (
-                                      <span className="text-google-green font-medium">Da</span>
-                                    ) : (
-                                      <span className="text-google-text-secondary">Ne</span>
-                                    )}
-                                  </td>
-                                  <td className="px-3 py-2 text-right">
-                                    {!r.clicked_at && r.sent_at && (
-                                      <button
-                                        onClick={() => handleSimulateClick(r.id)}
-                                        className="text-xs text-google-blue hover:underline"
-                                      >
-                                        Simuliraj klik
-                                      </button>
-                                    )}
-                                  </td>
+                    {selectedCampaign === c.id &&
+                      campaignRecipients.length > 0 && (
+                        <div className="mt-4 pt-4 border-t border-google-border">
+                          <h5 className="text-sm font-medium text-google-text-secondary mb-3">
+                            Primatelji i analitika
+                          </h5>
+                          <div className="max-h-60 overflow-y-auto">
+                            <table className="w-full text-sm">
+                              <thead className="bg-gray-50">
+                                <tr>
+                                  <th className="px-3 py-2 text-left text-xs text-google-text-secondary">
+                                    Ime
+                                  </th>
+                                  <th className="px-3 py-2 text-left text-xs text-google-text-secondary">
+                                    Email
+                                  </th>
+                                  <th className="px-3 py-2 text-center text-xs text-google-text-secondary">
+                                    Poslano
+                                  </th>
+                                  <th className="px-3 py-2 text-center text-xs text-google-text-secondary">
+                                    Kliknuto
+                                  </th>
+                                  <th className="px-3 py-2 text-right text-xs text-google-text-secondary">
+                                    Akcija
+                                  </th>
                                 </tr>
-                              ))}
-                            </tbody>
-                          </table>
+                              </thead>
+                              <tbody className="divide-y divide-google-border">
+                                {campaignRecipients.map((r) => (
+                                  <tr key={r.id}>
+                                    <td className="px-3 py-2">
+                                      {r.first_name}
+                                    </td>
+                                    <td className="px-3 py-2 text-google-text-secondary">
+                                      {r.email}
+                                    </td>
+                                    <td className="px-3 py-2 text-center">
+                                      {r.sent_at ? (
+                                        <CheckCircle2 className="w-4 h-4 text-google-green inline" />
+                                      ) : (
+                                        <Clock className="w-4 h-4 text-google-text-secondary inline" />
+                                      )}
+                                    </td>
+                                    <td className="px-3 py-2 text-center">
+                                      {r.clicked_at ? (
+                                        <span className="text-google-green font-medium">
+                                          Da
+                                        </span>
+                                      ) : (
+                                        <span className="text-google-text-secondary">
+                                          Ne
+                                        </span>
+                                      )}
+                                    </td>
+                                    <td className="px-3 py-2 text-right">
+                                      {!r.clicked_at && r.sent_at && (
+                                        <button
+                                          onClick={() =>
+                                            handleSimulateClick(r.id)
+                                          }
+                                          className="text-xs text-google-blue hover:underline"
+                                        >
+                                          Simuliraj klik
+                                        </button>
+                                      )}
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      )}
                   </div>
                 ))}
                 {campaigns.length === 0 && (
@@ -1124,10 +1366,14 @@ export default function AdminPage() {
                   {/* Vote Summary */}
                   <div className="grid md:grid-cols-3 gap-4 mb-6">
                     {Object.entries(
-                      votes.reduce((acc, v) => {
-                        acc[v.voted_for_name] = (acc[v.voted_for_name] || 0) + 1;
-                        return acc;
-                      }, {} as Record<string, number>)
+                      votes.reduce(
+                        (acc, v) => {
+                          acc[v.voted_for_name] =
+                            (acc[v.voted_for_name] || 0) + 1;
+                          return acc;
+                        },
+                        {} as Record<string, number>,
+                      ),
                     )
                       .sort(([, a], [, b]) => b - a)
                       .slice(0, 3)
@@ -1141,11 +1387,19 @@ export default function AdminPage() {
                           }`}
                         >
                           <div className="flex items-center gap-2 mb-2">
-                            {index === 0 && <Award className="w-5 h-5 text-google-yellow" />}
-                            <span className="text-sm text-google-text-secondary">#{index + 1}</span>
+                            {index === 0 && (
+                              <Award className="w-5 h-5 text-google-yellow" />
+                            )}
+                            <span className="text-sm text-google-text-secondary">
+                              #{index + 1}
+                            </span>
                           </div>
-                          <p className="font-medium text-google-text-primary">{name}</p>
-                          <p className="text-2xl font-bold text-google-blue">{count} glasova</p>
+                          <p className="font-medium text-google-text-primary">
+                            {name}
+                          </p>
+                          <p className="text-2xl font-bold text-google-blue">
+                            {count} glasova
+                          </p>
                         </div>
                       ))}
                   </div>
@@ -1155,27 +1409,43 @@ export default function AdminPage() {
                     <table className="w-full">
                       <thead className="bg-gray-50 border-y border-google-border">
                         <tr>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">Glasač</th>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">Glasao za</th>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">Mjesec</th>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">Datum</th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
+                            Glasač
+                          </th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
+                            Glasao za
+                          </th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
+                            Mjesec
+                          </th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
+                            Datum
+                          </th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-google-border">
                         {votes.map((v) => (
                           <tr key={v.id} className="hover:bg-gray-50">
                             <td className="px-4 py-3">
-                              <p className="font-medium text-google-text-primary">{v.voter_name}</p>
-                              <p className="text-xs text-google-text-secondary">{v.voter_email}</p>
+                              <p className="font-medium text-google-text-primary">
+                                {v.voter_name}
+                              </p>
+                              <p className="text-xs text-google-text-secondary">
+                                {v.voter_email}
+                              </p>
                             </td>
                             <td className="px-4 py-3">
                               <span className="px-2 py-1 bg-google-blue/10 text-google-blue rounded-full text-sm">
                                 {v.voted_for_name}
                               </span>
                             </td>
-                            <td className="px-4 py-3 text-google-text-secondary">{v.month_year}</td>
                             <td className="px-4 py-3 text-google-text-secondary">
-                              {format(new Date(v.voted_at), "d.M.yyyy. HH:mm", { locale: hr })}
+                              {v.month_year}
+                            </td>
+                            <td className="px-4 py-3 text-google-text-secondary">
+                              {format(new Date(v.voted_at), "d.M.yyyy. HH:mm", {
+                                locale: hr,
+                              })}
                             </td>
                           </tr>
                         ))}
@@ -1187,7 +1457,10 @@ export default function AdminPage() {
                 <div className="text-center py-8 text-google-text-secondary">
                   <Award className="w-12 h-12 mx-auto mb-3 opacity-30" />
                   <p>Još nema zabilježenih glasova</p>
-                  <p className="text-sm mt-1">Glasovi će se pojaviti kada sudionici kliknu na link u email kampanji</p>
+                  <p className="text-sm mt-1">
+                    Glasovi će se pojaviti kada sudionici kliknu na link u email
+                    kampanji
+                  </p>
                 </div>
               )}
             </div>
@@ -1201,17 +1474,27 @@ export default function AdminPage() {
 
               <div className="space-y-4">
                 {campaigns.map((c) => {
-                  const clickRate = c.total_recipients > 0 
-                    ? Math.round((c.total_clicked || 0) / c.total_recipients * 100) 
-                    : 0;
+                  const clickRate =
+                    c.total_recipients > 0
+                      ? Math.round(
+                          ((c.total_clicked || 0) / c.total_recipients) * 100,
+                        )
+                      : 0;
                   return (
-                    <div key={c.id} className="p-4 border border-google-border rounded-lg">
+                    <div
+                      key={c.id}
+                      className="p-4 border border-google-border rounded-lg"
+                    >
                       <div className="flex items-center justify-between mb-2">
-                        <span className="font-medium text-google-text-primary">{c.name}</span>
-                        <span className="text-sm text-google-text-secondary">{clickRate}% CTR</span>
+                        <span className="font-medium text-google-text-primary">
+                          {c.name}
+                        </span>
+                        <span className="text-sm text-google-text-secondary">
+                          {clickRate}% CTR
+                        </span>
                       </div>
                       <div className="w-full bg-gray-200 rounded-full h-2">
-                        <div 
+                        <div
                           className="bg-google-blue h-2 rounded-full transition-all duration-500"
                           style={{ width: `${clickRate}%` }}
                         />

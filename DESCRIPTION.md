@@ -9,6 +9,7 @@ The platform is built with modern web technologies and focuses on cybersecurity 
 ## Key Features
 
 ### 1. **Interactive Phishing Quiz**
+
 - **15 Real-World Scenarios**: Carefully crafted questions based on actual phishing attacks that have affected thousands of users
 - **Multiple Attack Categories**: Email, URL, SMS, phone calls (vishing), and social media threats
 - **Difficulty Levels**: Questions categorized as easy, medium, or hard
@@ -17,6 +18,7 @@ The platform is built with modern web technologies and focuses on cybersecurity 
 - **Personalized Results**: Score calculation with performance rankings and recommendations
 
 ### 2. **Educational Learning Module**
+
 - **7 Comprehensive Security Topics**:
   - Email Phishing detection
   - URL Manipulation and typosquatting
@@ -30,8 +32,9 @@ The platform is built with modern web technologies and focuses on cybersecurity 
 - **Animated Transitions**: Engaging user experience with Framer Motion animations
 
 ### 3. **Public Leaderboard**
+
 - **Top 50 Scores**: Public ranking of quiz participants
-- **Real-Time Statistics**: 
+- **Real-Time Statistics**:
   - Total attempts
   - Average score
   - Highest score
@@ -41,6 +44,7 @@ The platform is built with modern web technologies and focuses on cybersecurity 
 - **Performance Color Coding**: Green (80%+), Blue (50-79%), Red (<50%)
 
 ### 4. **Administrative Dashboard**
+
 - **Secure Login System**: Protected with username/password authentication
 - **Question Management**:
   - Create new quiz questions
@@ -52,6 +56,7 @@ The platform is built with modern web technologies and focuses on cybersecurity 
 - **Comprehensive Form Interface**: Rich question editing with WYSIWYG-like experience
 
 ### 5. **Modern User Experience**
+
 - **Responsive Design**: Optimized for desktop, tablet, and mobile devices
 - **Dark/Light Mode**: Theme toggle with system preference detection
 - **Glassmorphism UI**: Modern frosted glass effect design language
@@ -61,11 +66,13 @@ The platform is built with modern web technologies and focuses on cybersecurity 
 ## Technology Stack
 
 ### Frontend Framework
+
 - **Next.js 16.1.1**: React-based framework with App Router architecture
 - **React 19.2.3**: Latest React with concurrent features
 - **TypeScript 5.9.3**: Type-safe development experience
 
 ### UI/UX Libraries
+
 - **Radix UI**: Comprehensive collection of accessible, unstyled UI components
   - Accordion, Alert Dialog, Avatar, Button, Card, Checkbox, Dialog, Dropdown Menu, Form, Input, Label, Radio Group, Select, Separator, Switch, Tabs, Table, Textarea, Toast, Tooltip, and more
 - **Tailwind CSS 3.4.17**: Utility-first CSS framework
@@ -77,6 +84,7 @@ The platform is built with modern web technologies and focuses on cybersecurity 
 - **next-themes**: Theme management with system detection
 
 ### Backend & Database
+
 - **Supabase**: Backend-as-a-Service platform providing:
   - **PostgreSQL Database**: Robust relational database
   - **Real-time subscriptions**: (available but not currently used)
@@ -85,17 +93,20 @@ The platform is built with modern web technologies and focuses on cybersecurity 
 - **@supabase/supabase-js 2.90.1**: JavaScript client library
 
 ### Form Management
+
 - **React Hook Form 7.70.0**: Performant form library with minimal re-renders
 - **Zod 4.3.5**: TypeScript-first schema validation
 - **@hookform/resolvers**: Integration between React Hook Form and Zod
 
 ### Additional Libraries
+
 - **date-fns 4.1.0**: Modern date utility library with i18n support
 - **Sonner 2.0.7**: Elegant toast notifications
 - **Recharts 3.6.0**: Charting library (available for future analytics)
 - **Vaul 1.1.0**: Drawer component for mobile interfaces
 
 ### Development Tools
+
 - **ESLint**: Code linting with TypeScript support
 - **Prettier**: Code formatting
 - **PostCSS & Autoprefixer**: CSS processing
@@ -156,9 +167,11 @@ phishing-quiz/
 ### Tables
 
 #### `quiz_questions`
+
 Stores all phishing quiz questions with their answers and explanations.
 
 **Columns:**
+
 - `id` (uuid, PK): Unique identifier
 - `question_text` (text): The main question
 - `example_content` (text): Example email/message/URL to analyze
@@ -172,13 +185,16 @@ Stores all phishing quiz questions with their answers and explanations.
 - `updated_at` (timestamptz): Last update timestamp
 
 **RLS Policies:**
+
 - Public read access (for taking quiz)
 - Authenticated users only for insert/update/delete (admin operations)
 
 #### `quiz_attempts`
+
 Tracks user quiz attempts and scores for the leaderboard.
 
 **Columns:**
+
 - `id` (uuid, PK): Unique identifier
 - `user_name` (text): Legacy field (default: '')
 - `first_name` (text): Participant's name
@@ -191,16 +207,19 @@ Tracks user quiz attempts and scores for the leaderboard.
 - `time_taken_seconds` (integer): Quiz duration
 
 **RLS Policies:**
+
 - Public read access (for leaderboard)
 - Public insert access (anyone can submit quiz results)
 
 ### Indexes
+
 - `idx_quiz_questions_order`: On `quiz_questions(order_number)`
 - `idx_quiz_attempts_completed`: On `quiz_attempts(completed_at DESC)`
 
 ## Application Flow
 
 ### 1. **Home Page Flow**
+
 ```
 Landing Page (app/page.tsx)
   ↓
@@ -217,6 +236,7 @@ User can navigate to:
 ```
 
 ### 2. **Quiz Flow**
+
 ```
 Quiz Page (app/quiz/page.tsx)
   ↓
@@ -246,6 +266,7 @@ Step 3: Results Display
 ```
 
 ### 3. **Learning Module Flow**
+
 ```
 Learn Page (app/learn/page.tsx)
   ↓
@@ -270,6 +291,7 @@ After completion:
 ```
 
 ### 4. **Admin Dashboard Flow**
+
 ```
 Admin Page (app/admin/page.tsx)
   ↓
@@ -279,7 +301,7 @@ Step 1: Authentication
   - Session stored in sessionStorage
   ↓
 Step 2: Dashboard Tabs
-  
+
 Tab 1 - Questions Management:
   - View all questions in table
   - Create new question form:
@@ -293,7 +315,7 @@ Tab 1 - Questions Management:
     * Order number
   - Edit existing questions (loads form)
   - Delete questions (with confirmation)
-  
+
 Tab 2 - Results Monitoring:
   - View all quiz attempts
   - See participant details
@@ -447,11 +469,13 @@ yarn type-check     # TypeScript type checking
 The application uses CSS variables for theming with support for light and dark modes:
 
 **Light Mode:**
+
 - Background: White/Light gray
 - Primary: Blue (#2563eb)
 - Card backgrounds: Glassmorphism effect
 
 **Dark Mode:**
+
 - Background: Dark slate (#0f172a)
 - Primary: Blue (#3b82f6)
 - Card backgrounds: Dark glass effect
@@ -459,6 +483,7 @@ The application uses CSS variables for theming with support for light and dark m
 ### Custom Styles
 
 **Glassmorphism Effects:**
+
 ```css
 .glass {
   background: rgba(255, 255, 255, 0.8);
@@ -468,6 +493,7 @@ The application uses CSS variables for theming with support for light and dark m
 ```
 
 **Text Gradients:**
+
 ```css
 .text-gradient {
   background: linear-gradient(to right, #3b82f6, #8b5cf6);
@@ -490,11 +516,13 @@ The application uses CSS variables for theming with support for light and dark m
 ### Row Level Security (RLS)
 
 **Quiz Questions:**
+
 - Anyone can read (SELECT)
 - Only authenticated users can create/update/delete
 - Protects question content from unauthorized modification
 
 **Quiz Attempts:**
+
 - Anyone can read (for leaderboard)
 - Anyone can insert (submit quiz results)
 - No update/delete permissions for public users
@@ -576,6 +604,7 @@ The application uses CSS variables for theming with support for light and dark m
 This project is built with open-source technologies and modern web development best practices. The quiz content is designed for educational purposes and focuses on real-world phishing scenarios to improve cybersecurity awareness.
 
 **Key Technologies Credits:**
+
 - Next.js by Vercel
 - React by Meta
 - Supabase for backend infrastructure

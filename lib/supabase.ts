@@ -68,7 +68,7 @@ export type EmailCampaign = {
   month_year: string;
   scheduled_at: string | null;
   sent_at: string | null;
-  status: 'draft' | 'scheduled' | 'sending' | 'sent' | 'cancelled';
+  status: "draft" | "scheduled" | "sending" | "sent" | "cancelled";
   total_recipients: number;
   total_opened: number;
   total_clicked: number;
