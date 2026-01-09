@@ -1,113 +1,92 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Shield, LayoutDashboard, Trophy, BookOpen, User, Menu, X } from 'lucide-react';
-import { useState, useEffect } from 'react';
-import { ThemeToggle } from './theme-toggle';
-import { Button } from './ui/button';
-import { cn } from '@/lib/utils';
+import Link from "next/link";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
 
-export function Navbar() {
+interface NavbarProps {
+  currentQuestion?: number;
+  totalQuestions?: number;
+}
+
+export function Navbar({ currentQuestion, totalQuestions }: NavbarProps) {
   const pathname = usePathname();
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const navItems = [
-    { name: 'Kviz', href: '/quiz', icon: Shield },
-    { name: 'Nauči', href: '/learn', icon: BookOpen },
-    { name: 'Ljestvica', href: '/leaderboard', icon: Trophy },
-    { name: 'Admin', href: '/admin', icon: LayoutDashboard },
-  ];
+  const isQuizPage = pathname === "/quiz";
 
   return (
-    <nav
-      className={cn(
-        'fixed top-0 z-50 w-full transition-all duration-300',
-        isScrolled
-          ? 'glass py-2'
-          : 'bg-transparent py-4'
-      )}
-    >
-      <div className="container mx-auto px-4 md:px-6">
-        <div className="flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 group">
-            <div className="rounded-lg bg-primary p-1.5 text-primary-foreground transition-transform group-hover:scale-110">
-              <Shield className="h-6 w-6" />
-            </div>
-            <span className="text-xl font-semibold tracking-tight text-gradient">
-              PhishShield
+    <header className="w-full py-4 px-6 lg:px-8 flex items-center justify-between bg-white border-b border-google-border shadow-sm sticky top-0 z-50">
+      {/* Left: Logo */}
+      <Link
+        href="/"
+        className="flex items-center gap-3 hover:opacity-80 transition-opacity"
+      >
+        <Image
+          src="/logo-footer-retina-1.png"
+          alt="RTVL Logo"
+          width={120}
+          height={40}
+          className="h-10 w-auto"
+          priority
+        />
+      </Link>
+
+      {/* Right: Progress indicator (on quiz page) or navigation */}
+      <div className="flex items-center gap-6">
+        {isQuizPage && currentQuestion && totalQuestions ? (
+          <div className="flex items-center gap-2 px-4 py-2 bg-google-blue/10 rounded-full">
+            <span className="text-google-text-secondary text-sm">
+              Pitanje{" "}
+              <span className="text-google-blue font-semibold">
+                {currentQuestion}
+              </span>
+              /{totalQuestions}
             </span>
-          </Link>
-
-          {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-1">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  'relative px-4 py-2 text-sm font-medium transition-colors hover:text-primary',
-                  pathname === item.href
-                    ? 'text-primary'
-                    : 'text-muted-foreground'
-                )}
-              >
-                <span className="relative z-10 flex items-center gap-2">
-                  <item.icon className="h-4 w-4" />
-                  {item.name}
-                </span>
-                {pathname === item.href && (
-                  <div className="absolute inset-0 bg-primary/5 rounded-lg -z-0" />
-                )}
-              </Link>
-            ))}
-            <div className="ml-4 h-6 w-px bg-border mx-2" />
-            <ThemeToggle />
           </div>
-
-          {/* Mobile Menu Button */}
-          <div className="flex items-center gap-2 md:hidden">
-            <ThemeToggle />
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="rounded-lg p-2 text-muted-foreground hover:bg-accent"
-            >
-              {isMobileMenuOpen ? <X /> : <Menu />}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Mobile Nav */}
-      {isMobileMenuOpen && (
-        <div className="absolute top-full left-0 w-full glass md:hidden animate-in slide-in-from-top duration-300 p-4 space-y-2">
-          {navItems.map((item) => (
+        ) : (
+          <nav className="hidden md:flex items-center gap-8">
             <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setIsMobileMenuOpen(false)}
-              className={cn(
-                'flex items-center gap-4 px-4 py-3 rounded-xl text-base font-medium transition-colors',
-                pathname === item.href
-                  ? 'bg-primary text-primary-foreground'
-                  : 'hover:bg-accent'
-              )}
+              href="/quiz"
+              className={`text-sm font-medium transition-all duration-200 pb-1 border-b-2 ${
+                pathname === "/quiz"
+                  ? "text-google-blue border-google-blue"
+                  : "text-google-text-secondary border-transparent hover:text-google-text-primary hover:border-google-text-secondary"
+              }`}
             >
-              <item.icon className="h-5 w-5" />
-              {item.name}
+              Test
             </Link>
-          ))}
-        </div>
-      )}
-    </nav>
+            <Link
+              href="/learn"
+              className={`text-sm font-medium transition-all duration-200 pb-1 border-b-2 ${
+                pathname === "/learn"
+                  ? "text-google-blue border-google-blue"
+                  : "text-google-text-secondary border-transparent hover:text-google-text-primary hover:border-google-text-secondary"
+              }`}
+            >
+              Nauči
+            </Link>
+            <Link
+              href="/leaderboard"
+              className={`text-sm font-medium transition-all duration-200 pb-1 border-b-2 ${
+                pathname === "/leaderboard"
+                  ? "text-google-blue border-google-blue"
+                  : "text-google-text-secondary border-transparent hover:text-google-text-primary hover:border-google-text-secondary"
+              }`}
+            >
+              Ljestvica
+            </Link>
+            <Link
+              href="/admin"
+              className={`text-sm font-medium transition-all duration-200 pb-1 border-b-2 ${
+                pathname === "/admin"
+                  ? "text-google-blue border-google-blue"
+                  : "text-google-text-secondary border-transparent hover:text-google-text-primary hover:border-google-text-secondary"
+              }`}
+            >
+              Admin
+            </Link>
+          </nav>
+        )}
+      </div>
+    </header>
   );
 }

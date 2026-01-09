@@ -1,168 +1,143 @@
-'use client';
+"use client";
 
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Shield, Clock, CheckCircle2, Target, Share2, RotateCcw, Home, Sparkles } from 'lucide-react';
-import Link from 'next/link';
-import { QuizQuestion } from '@/lib/supabase';
-import { motion } from 'framer-motion';
-import { cn } from '@/lib/utils';
+import Link from "next/link";
+import { CheckCircle2, XCircle, RotateCcw, Share2 } from "lucide-react";
 
 interface QuizResultsProps {
-    score: number;
-    totalQuestions: number;
-    timeTaken: number;
-    questions: QuizQuestion[];
-    userAnswers: number[];
+  score: number;
+  totalQuestions: number;
+  timeTaken: number;
+  answers: Array<{ answer: "phishing" | "legitimate"; isCorrect: boolean }>;
 }
 
 export function QuizResults({
-    score,
-    totalQuestions,
-    timeTaken,
-    questions,
-    userAnswers
+  score,
+  totalQuestions,
+  timeTaken,
+  answers,
 }: QuizResultsProps) {
-    const percentage = (score / totalQuestions) * 100;
-    const minutes = Math.floor(timeTaken / 60);
-    const seconds = timeTaken % 60;
+  const percentage = Math.round((score / totalQuestions) * 100);
+  const minutes = Math.floor(timeTaken / 60);
+  const seconds = timeTaken % 60;
 
-    const getRank = () => {
-        if (percentage >= 90) return { label: 'Cyber Guardian', color: 'text-emerald-500', desc: 'Imate izuzetnu sposobnost prepoznavanja prijetnji!' };
-        if (percentage >= 70) return { label: 'Sigurnosni Analitičar', color: 'text-blue-500', desc: 'Dobro se snalazite, uz malu pažnju bit ćete nepobjedivi.' };
-        if (percentage >= 50) return { label: 'Oprezni Korisnik', color: 'text-amber-500', desc: 'Na dobrom ste putu, ali napadači još uvijek mogu naći prostor.' };
-        return { label: 'Početnik u sigurnosti', color: 'text-rose-500', desc: 'Svakako nastavite s edukacijom, sigurnost je proces!' };
-    };
+  const getMessage = () => {
+    if (percentage >= 90) {
+      return {
+        title: "Izvrsno!",
+        subtitle: "Vi ste pravi stručnjak za prepoznavanje phishinga.",
+        color: "text-google-green",
+      };
+    } else if (percentage >= 70) {
+      return {
+        title: "Dobro!",
+        subtitle: "Imate solidno znanje, ali još ima prostora za napredak.",
+        color: "text-google-blue",
+      };
+    } else if (percentage >= 50) {
+      return {
+        title: "Prosječno",
+        subtitle: "Trebali biste naučiti više o prepoznavanju phishing napada.",
+        color: "text-google-yellow",
+      };
+    } else {
+      return {
+        title: "Potrebno je vježbati",
+        subtitle: "Preporučujemo da proučite naše edukativne materijale.",
+        color: "text-google-red",
+      };
+    }
+  };
 
-    const rank = getRank();
+  const message = getMessage();
 
-    return (
-        <div className="max-w-4xl mx-auto space-y-12 animate-in slide-in-from-bottom duration-700">
-            {/* Hero Results Section */}
-            <div className="text-center space-y-4">
-                <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    className="inline-flex items-center justify-center p-6 rounded-[2.5rem] bg-gradient-to-br from-blue-600 to-indigo-700 shadow-2xl shadow-blue-500/40 mb-6"
-                >
-                    <Shield className="h-16 w-16 text-white" />
-                </motion.div>
-                <h1 className="text-4xl sm:text-6xl font-semibold tracking-tight text-gradient uppercase">Rezultati misije</h1>
-                <p className="text-xl text-muted-foreground">Uspješno ste završili provjeru digitalne otpornosti.</p>
-            </div>
+  return (
+    <div className="max-w-2xl mx-auto px-4 text-center">
+      {/* Score Display */}
+      <div className="mb-8">
+        <h1
+          className={`text-4xl md:text-5xl font-normal mb-4 ${message.color}`}
+        >
+          {message.title}
+        </h1>
+        <p className="text-google-text-secondary text-lg mb-6">
+          {message.subtitle}
+        </p>
 
-            <div className="grid lg:grid-cols-3 gap-8">
-                {/* Main Score Card */}
-                <Card className="lg:col-span-2 border-0 glass overflow-hidden rounded-[3rem]">
-                    <CardHeader className="p-10 pb-0 flex flex-row items-center justify-between">
-                        <div>
-                            <CardTitle className="text-2xl font-semibold">Vaš učinak</CardTitle>
-                            <CardDescription className="text-lg">Detaljan pregled rezultata</CardDescription>
-                        </div>
-                        <div className="p-4 rounded-3xl bg-blue-500/10">
-                            <Target className="h-8 w-8 text-blue-600" />
-                        </div>
-                    </CardHeader>
-                    <CardContent className="p-10 space-y-12">
-                        {/* Circular Progress (simplified) */}
-                        <div className="flex flex-col items-center justify-center space-y-4 py-8">
-                            <div className="relative flex items-center justify-center h-48 w-48">
-                                <svg className="w-full h-full transform -rotate-90">
-                                    <circle
-                                        cx="96"
-                                        cy="96"
-                                        r="88"
-                                        stroke="currentColor"
-                                        strokeWidth="12"
-                                        fill="transparent"
-                                        className="text-secondary/30"
-                                    />
-                                    <circle
-                                        cx="96"
-                                        cy="96"
-                                        r="88"
-                                        stroke="currentColor"
-                                        strokeWidth="12"
-                                        fill="transparent"
-                                        strokeDasharray={553}
-                                        strokeDashoffset={553 - (553 * percentage) / 100}
-                                        className={cn(
-                                            "transition-all duration-1000 ease-out",
-                                            percentage >= 80 ? 'text-emerald-500' :
-                                                percentage >= 50 ? 'text-blue-500' : 'text-rose-500'
-                                        )}
-                                    />
-                                </svg>
-                                <div className="absolute flex flex-col items-center">
-                                    <span className="text-5xl font-semibold">{percentage.toFixed(0)}%</span>
-                                    <span className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Točnost</span>
-                                </div>
-                            </div>
-                            <div className="text-center">
-                                <h3 className={cn("text-3xl font-semibold uppercase tracking-tight mb-2", rank.color)}>{rank.label}</h3>
-                                <p className="text-muted-foreground font-medium max-w-sm">{rank.desc}</p>
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="p-6 rounded-3xl bg-slate-50 dark:bg-slate-900/50 border border-border">
-                                <div className="flex items-center gap-3 mb-2">
-                                    <CheckCircle2 className="h-5 w-5 text-emerald-500" />
-                                    <span className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Točni odgovori</span>
-                                </div>
-                                <p className="text-3xl font-semibold">{score} <span className="text-lg text-muted-foreground">/ {totalQuestions}</span></p>
-                            </div>
-                            <div className="p-6 rounded-3xl bg-slate-50 dark:bg-slate-900/50 border border-border">
-                                <div className="flex items-center gap-3 mb-2">
-                                    <Clock className="h-5 w-5 text-indigo-500" />
-                                    <span className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Vrijeme</span>
-                                </div>
-                                <p className="text-3xl font-semibold">{minutes}m <span className="text-lg text-muted-foreground">{seconds}s</span></p>
-                            </div>
-                        </div>
-                    </CardContent>
-                    <CardFooter className="p-10 bg-slate-50 dark:bg-slate-900/50 gap-4">
-                        <Button size="lg" className="w-full h-14 rounded-2xl text-lg gap-2 shadow-xl shadow-blue-500/20" onClick={() => window.location.reload()}>
-                            <RotateCcw className="h-5 w-5" />
-                            Pokušaj ponovno
-                        </Button>
-                        <Button size="lg" variant="outline" className="w-full h-14 rounded-2xl text-lg gap-2 glass">
-                            <Share2 className="h-5 w-5" />
-                            Podijeli rezultat
-                        </Button>
-                    </CardFooter>
-                </Card>
-
-                {/* Sidebar Info/Next Steps */}
-                <div className="space-y-8">
-                    <Card className="border-0 bg-primary text-primary-foreground overflow-hidden rounded-[3rem] shadow-2xl">
-                        <CardHeader className="p-8">
-                            <div className="p-3 bg-white/10 rounded-2xl w-fit mb-4">
-                                <Sparkles className="h-6 w-6 text-yellow-400" />
-                            </div>
-                            <CardTitle className="text-2xl font-semibold">Što dalje?</CardTitle>
-                            <CardDescription className="text-primary-foreground/70">Poboljšajte svoje znanje</CardDescription>
-                        </CardHeader>
-                        <CardContent className="p-8 pt-0 space-y-6">
-                            <p className="text-lg leading-relaxed opacity-90">
-                                Sigurnost je vještina koja se stalno brusi. Preporučujemo da prođete kroz naše teoretske lekcije za dublje razumijevanje napada.
-                            </p>
-                            <Link href="/learn" className="block">
-                                <Button className="w-full h-14 bg-white text-primary hover:bg-slate-100 rounded-2xl text-lg font-semibold">
-                                    Istraži lekcije
-                                </Button>
-                            </Link>
-                        </CardContent>
-                    </Card>
-
-                    <Link href="/" className="block">
-                        <Button size="lg" variant="ghost" className="w-full h-16 rounded-[2rem] text-lg font-medium glass">
-                            <Home className="mr-2 h-6 w-6" />
-                            Povratak na početnu
-                        </Button>
-                    </Link>
-                </div>
-            </div>
+        <div className="inline-flex items-center justify-center gap-2 text-6xl font-light text-google-text-primary">
+          <span className={message.color}>{score}</span>
+          <span className="text-google-text-secondary text-4xl">/</span>
+          <span>{totalQuestions}</span>
         </div>
-    );
+
+        <p className="text-google-text-secondary mt-2">
+          Točnih odgovora ({percentage}%)
+        </p>
+      </div>
+
+      {/* Answer Summary */}
+      <div className="bg-white border border-google-border rounded-xl p-6 mb-8">
+        <h3 className="text-sm font-medium text-google-text-secondary uppercase tracking-wide mb-4">
+          Vaši odgovori
+        </h3>
+        <div className="flex flex-wrap justify-center gap-2">
+          {answers.map((answer, index) => (
+            <div
+              key={index}
+              className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                answer.isCorrect ? "bg-google-green/10" : "bg-google-red/10"
+              }`}
+            >
+              {answer.isCorrect ? (
+                <CheckCircle2 className="w-5 h-5 text-google-green" />
+              ) : (
+                <XCircle className="w-5 h-5 text-google-red" />
+              )}
+            </div>
+          ))}
+        </div>
+        <p className="text-google-text-secondary text-sm mt-4">
+          Vrijeme: {minutes}m {seconds}s
+        </p>
+      </div>
+
+      {/* Action Buttons */}
+      <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <button
+          onClick={() => window.location.reload()}
+          className="google-btn-primary flex items-center gap-2"
+        >
+          <RotateCcw className="w-4 h-4" />
+          Pokušaj ponovo
+        </button>
+        <button
+          onClick={() => {
+            if (navigator.share) {
+              navigator.share({
+                title: "RTVL Sigurnost Rezultat",
+                text: `Postigao sam ${score}/${totalQuestions} na RTVL Sigurnost Testu!`,
+                url: window.location.origin,
+              });
+            }
+          }}
+          className="google-btn-secondary flex items-center gap-2"
+        >
+          <Share2 className="w-4 h-4" />
+          Podijeli rezultat
+        </button>
+      </div>
+
+      {/* Learn More Link */}
+      <div className="mt-8 pt-8 border-t border-google-border">
+        <p className="text-google-text-secondary mb-4">
+          Želite naučiti više o zaštiti od phishinga?
+        </p>
+        <Link
+          href="/learn"
+          className="text-google-blue hover:underline font-medium"
+        >
+          Baza znanja
+        </Link>
+      </div>
+    </div>
+  );
 }
