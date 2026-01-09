@@ -1,6 +1,6 @@
 # .windsurf/config.yaml
 rules:
-  - './rules/apple-style.yaml'
+  - "./rules/apple-style.yaml"
 
 memory:
-  - './memory/APPLE_STYLE_DNA_FULL.md'
+  - "./memory/APPLE_STYLE_DNA_FULL.md"

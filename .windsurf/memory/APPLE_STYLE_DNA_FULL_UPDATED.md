@@ -223,7 +223,9 @@ Use for status distributions (e.g., Application Status, Student Status).
       </div>
       Title
     </CardTitle>
-    <CardDescription className="text-gray-600 dark:text-gray-400">Subtitle</CardDescription>
+    <CardDescription className="text-gray-600 dark:text-gray-400">
+      Subtitle
+    </CardDescription>
   </CardHeader>
   <CardContent>
     <div className="mt-2 space-y-4 rounded-xl border border-gray-100 bg-white/50 p-4 backdrop-blur-xs dark:border-gray-700 dark:bg-gray-800/50">
@@ -231,10 +233,14 @@ Use for status distributions (e.g., Application Status, Student Status).
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="h-3 w-3 rounded-full bg-linear-to-r from-[color] to-[color2]" />
-          <span className="text-sm font-normal text-gray-900 dark:text-gray-100">Label</span>
+          <span className="text-sm font-normal text-gray-900 dark:text-gray-100">
+            Label
+          </span>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-sm font-normal text-gray-900 dark:text-gray-100">Count</span>
+          <span className="text-sm font-normal text-gray-900 dark:text-gray-100">
+            Count
+          </span>
           <div className="h-2.5 w-32 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700">
             <div
               className="h-full bg-linear-to-r from-[color] to-[color2]"
@@ -261,13 +267,17 @@ Use for single-metric progress (e.g., Task Completion, Average Progress).
       </div>
       Title
     </CardTitle>
-    <CardDescription className="text-gray-600 dark:text-gray-400">Subtitle</CardDescription>
+    <CardDescription className="text-gray-600 dark:text-gray-400">
+      Subtitle
+    </CardDescription>
   </CardHeader>
   <CardContent>
     <div className="space-y-3">
       <div className="flex items-center justify-between text-sm text-gray-600 dark:text-gray-400">
         <span>Completed</span>
-        <span className="font-normal text-gray-900 dark:text-gray-100">{{ percent }}%</span>
+        <span className="font-normal text-gray-900 dark:text-gray-100">
+          {{ percent }}%
+        </span>
       </div>
       <div className="mb-1 h-1.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700">
         <div
@@ -477,28 +487,28 @@ Kada AI mijenja postojeći kod ili generiše novi:
 
 ```tsx
 className =
-  'bg-linear-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white border-0 shadow-xs font-normal transition-all duration-200'
+  "bg-linear-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white border-0 shadow-xs font-normal transition-all duration-200";
 ```
 
 **Outline Button**
 
 ```tsx
 className =
-  'border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-900 dark:text-gray-100 font-normal transition-colors duration-200'
+  "border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-900 dark:text-gray-100 font-normal transition-colors duration-200";
 ```
 
 **Glass Button**
 
 ```tsx
 className =
-  'bg-white/70 dark:bg-gray-700/30 backdrop-blur-xs border-gray-200 dark:border-gray-700 hover:bg-white hover:shadow-md hover:border-gray-300 dark:hover:bg-gray-600/50 font-normal transition-all duration-200'
+  "bg-white/70 dark:bg-gray-700/30 backdrop-blur-xs border-gray-200 dark:border-gray-700 hover:bg-white hover:shadow-md hover:border-gray-300 dark:hover:bg-gray-600/50 font-normal transition-all duration-200";
 ```
 
 **Destructive Button**
 
 ```tsx
 className =
-  'bg-linear-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 text-white border-0 shadow-xs font-normal transition-all duration-200'
+  "bg-linear-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 text-white border-0 shadow-xs font-normal transition-all duration-200";
 ```
 
 ### Badges
@@ -514,15 +524,15 @@ border-0 shadow-xs font-normal px-2.5 py-1 rounded-full text-xs
 ```tsx
 /* Success */
 className =
-  'bg-linear-to-r from-emerald-500 to-green-500 text-white border-0 shadow-xs font-normal px-2.5 py-1 rounded-full text-xs'
+  "bg-linear-to-r from-emerald-500 to-green-500 text-white border-0 shadow-xs font-normal px-2.5 py-1 rounded-full text-xs";
 
 /* In Progress */
 className =
-  'bg-linear-to-r from-blue-600 to-blue-500 text-white border-0 shadow-xs font-normal px-2.5 py-1 rounded-full text-xs'
+  "bg-linear-to-r from-blue-600 to-blue-500 text-white border-0 shadow-xs font-normal px-2.5 py-1 rounded-full text-xs";
 
 /* Error */
 className =
-  'bg-linear-to-r from-red-500 to-rose-500 text-white border-0 shadow-xs font-normal px-2.5 py-1 rounded-full text-xs'
+  "bg-linear-to-r from-red-500 to-rose-500 text-white border-0 shadow-xs font-normal px-2.5 py-1 rounded-full text-xs";
 ```
 
 ### Cards
@@ -531,7 +541,7 @@ className =
 
 ```tsx
 className =
-  'border border-gray-200/50 dark:border-gray-800/50 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xs hover:shadow-md transition-all duration-200 rounded-lg'
+  "border border-gray-200/50 dark:border-gray-800/50 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xs hover:shadow-md transition-all duration-200 rounded-lg";
 ```
 
 **Gradient Card Pattern**
@@ -578,7 +588,9 @@ Used for: Main dashboard statistics that link to detail pages
 <Link href="/target-page" className="group">
   <Card className="from-[color]-500 via-[color]-600 to-[color]-700 relative cursor-pointer overflow-hidden border-0 bg-linear-to-br text-white shadow-lg transition-all duration-200 ease-out hover:scale-[1.02] hover:shadow-xl">
     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-      <CardTitle className="text-[color]-50 text-sm font-normal">Title</CardTitle>
+      <CardTitle className="text-[color]-50 text-sm font-normal">
+        Title
+      </CardTitle>
       <Icon className="text-[color]-100 h-5 w-5 transition-transform duration-200 group-hover:scale-110" />
     </CardHeader>
     <CardContent>
@@ -624,7 +636,9 @@ Used for: Student/user profile identity cards
     </Avatar>
     <h2 className="mb-1 text-2xl font-light">{name}</h2>
     <p className="mb-4 text-sm text-white/80">{email}</p>
-    <Badge className="border-0 bg-white/20 text-white backdrop-blur-xs">{status}</Badge>
+    <Badge className="border-0 bg-white/20 text-white backdrop-blur-xs">
+      {status}
+    </Badge>
   </CardContent>
 </Card>
 ```
@@ -803,14 +817,14 @@ transition-transform duration-200          /* Icon transforms */
 
 ```tsx
 className =
-  'bg-white/70 dark:bg-gray-700/30 backdrop-blur-xs border-gray-200 dark:border-gray-700 hover:bg-white hover:shadow-md hover:border-gray-300 focus:shadow-md focus:border-blue-400 transition-all duration-200 rounded-xl'
+  "bg-white/70 dark:bg-gray-700/30 backdrop-blur-xs border-gray-200 dark:border-gray-700 hover:bg-white hover:shadow-md hover:border-gray-300 focus:shadow-md focus:border-blue-400 transition-all duration-200 rounded-xl";
 ```
 
 **Glass Select Trigger**
 
 ```tsx
 className =
-  'rounded-xl border-gray-200 bg-white/70 backdrop-blur-xs hover:border-gray-300 hover:bg-white hover:shadow-md dark:border-gray-700 dark:bg-gray-700/30 dark:hover:border-gray-600 dark:hover:bg-gray-600/50'
+  "rounded-xl border-gray-200 bg-white/70 backdrop-blur-xs hover:border-gray-300 hover:bg-white hover:shadow-md dark:border-gray-700 dark:bg-gray-700/30 dark:hover:border-gray-600 dark:hover:bg-gray-600/50";
 ```
 
 ### Icons
@@ -874,8 +888,12 @@ h-8 w-8     /* Large icons */
     <div className="inline-flex h-16 w-16 items-center justify-center rounded-xl bg-linear-to-br from-red-500/20 to-pink-500/20">
       <AlertTriangle className="h-8 w-8 text-red-600" />
     </div>
-    <h3 className="text-lg font-normal text-gray-900 dark:text-gray-100">Error Title</h3>
-    <p className="mx-auto max-w-md text-sm text-gray-600 dark:text-gray-400">Error message</p>
+    <h3 className="text-lg font-normal text-gray-900 dark:text-gray-100">
+      Error Title
+    </h3>
+    <p className="mx-auto max-w-md text-sm text-gray-600 dark:text-gray-400">
+      Error message
+    </p>
     <Button>Try Again</Button>
   </div>
 </div>
@@ -898,12 +916,14 @@ h-8 w-8     /* Large icons */
 <div className="space-y-2">
   <div className="flex items-center justify-between">
     <span className="text-sm text-gray-600 dark:text-gray-400">Progress</span>
-    <span className="text-sm font-medium text-gray-900 dark:text-gray-100">75%</span>
+    <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
+      75%
+    </span>
   </div>
   <div className="h-2 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
     <div
       className="h-full rounded-full bg-linear-to-r from-blue-600 to-blue-500 transition-all duration-300"
-      style={{ width: '75%' }}
+      style={{ width: "75%" }}
     />
   </div>
 </div>
@@ -1259,7 +1279,9 @@ grid gap-4 sm:grid-cols-2
     <Icon className="h-6 w-6 text-blue-600 dark:text-blue-400" />
   </div>
   <div className="space-y-0.5">
-    <h1 className="text-3xl font-normal tracking-tight text-gray-900 dark:text-gray-100">Title</h1>
+    <h1 className="text-3xl font-normal tracking-tight text-gray-900 dark:text-gray-100">
+      Title
+    </h1>
     <p className="text-sm text-gray-600 dark:text-gray-400">Description</p>
   </div>
 </div>
@@ -1275,7 +1297,9 @@ grid gap-4 sm:grid-cols-2
     </div>
     Title
   </CardTitle>
-  <CardDescription className="text-gray-600 dark:text-gray-400">Subtitle</CardDescription>
+  <CardDescription className="text-gray-600 dark:text-gray-400">
+    Subtitle
+  </CardDescription>
 </CardHeader>
 ```
 
@@ -1296,7 +1320,10 @@ grid gap-4 sm:grid-cols-2
 
 ```tsx
 <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/20">
-  <div className="h-full rounded-full bg-white" style={{ width: `${percent}%` }} />
+  <div
+    className="h-full rounded-full bg-white"
+    style={{ width: `${percent}%` }}
+  />
 </div>
 ```
 

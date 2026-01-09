@@ -1,15 +1,17 @@
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
 if (!supabaseUrl || !supabaseAnonKey) {
-  console.warn('Missing Supabase environment variables. Please check your .env.local file.');
+  console.warn(
+    "Missing Supabase environment variables. Please check your .env.local file.",
+  );
 }
 
 export const supabase: SupabaseClient = createClient(
-  supabaseUrl || 'https://placeholder.supabase.co',
-  supabaseAnonKey || 'placeholder-key'
+  supabaseUrl || "https://placeholder.supabase.co",
+  supabaseAnonKey || "placeholder-key",
 );
 
 export type QuizQuestion = {
@@ -19,8 +21,8 @@ export type QuizQuestion = {
   options: string[];
   correct_answer: number;
   explanation: string;
-  difficulty: 'easy' | 'medium' | 'hard';
-  category: 'email' | 'url' | 'message' | 'social' | 'phone';
+  difficulty: "easy" | "medium" | "hard";
+  category: "email" | "url" | "message" | "social" | "phone";
   order_number: number;
   created_at: string;
   updated_at: string;

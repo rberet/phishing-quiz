@@ -5,11 +5,11 @@ description: >
   across all project files, based on the official APPLE_STYLE_DNA_FULL.md.
 
 appliesTo:
-  - '*.tsx'
-  - '*.jsx'
-  - '*.ts'
-  - '*.js'
-  - '*.css'
-  - '*.mdx'
+  - "*.tsx"
+  - "*.jsx"
+  - "*.ts"
+  - "*.js"
+  - "*.css"
+  - "*.mdx"
 
-memoryFile: '../memory/APPLE_STYLE_DNA_FULL_UPDATED.md'
+memoryFile: "../memory/APPLE_STYLE_DNA_FULL_UPDATED.md"
