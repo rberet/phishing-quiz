@@ -2,64 +2,71 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Google-style Design System */
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
-  }
+  /* Google Color Palette */
+  --google-blue: #0B57D0;
+  --google-blue-hover: #0842A0;
+  --google-blue-light: #E8F0FE;
+  --google-green: #1E8E3E;
+  --google-red: #D93025;
+  --google-yellow: #F9AB00;
+  --google-text-primary: #202124;
+  --google-text-secondary: #5F6368;
+  --google-border: #DADCE0;
+  --google-bg: #FFFFFF;
+  --google-bg-gradient: radial-gradient(ellipse at top, #E8F0FE 0%, #FFFFFF 60%);
 }
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
-    --foreground: 222 47% 11%;
+    --background: 0 0% 100%;
+    --foreground: 220 9% 13%;
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 220 9% 13%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 221 83% 53%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222 47% 11%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221 83% 53%;
-    --radius: 1rem;
+    --popover-foreground: 220 9% 13%;
+    --primary: 214 84% 43%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 214 95% 93%;
+    --secondary-foreground: 220 9% 13%;
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 9% 38%;
+    --accent: 214 95% 93%;
+    --accent-foreground: 220 9% 13%;
+    --destructive: 4 84% 49%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 142 69% 34%;
+    --success-foreground: 0 0% 100%;
+    --border: 220 13% 87%;
+    --input: 220 13% 87%;
+    --ring: 214 84% 43%;
+    --radius: 0.5rem;
   }
 
+  /* Dark mode - keeping minimal for Google-style which is primarily light */
   .dark {
-    --background: 222 47% 4%;
-    --foreground: 210 40% 98%;
-    --card: 222 47% 4%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 47% 4%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217 91% 60%;
-    --primary-foreground: 222 47% 11%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
+    --background: 220 9% 13%;
+    --foreground: 0 0% 100%;
+    --card: 220 9% 18%;
+    --card-foreground: 0 0% 100%;
+    --popover: 220 9% 18%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 214 84% 56%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 214 25% 25%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 220 9% 25%;
+    --muted-foreground: 220 9% 65%;
+    --accent: 214 25% 25%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 4 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 142 69% 45%;
+    --success-foreground: 0 0% 100%;
+    --border: 220 9% 30%;
+    --input: 220 9% 30%;
+    --ring: 214 84% 56%;
   }
 }
 
@@ -67,30 +74,21 @@
   * {
     @apply border-border;
   }
+  
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings:
-      "rlig" 1,
-      "calt" 1;
+    font-feature-settings: "rlig" 1, "calt" 1;
   }
 
-  /* Custom cursor for interactive elements */
-  .cursor-hook {
-    cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%233b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20"/></svg>'), auto;
-  }
-
-  .cursor-silk {
-    cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="%236366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 6v6M1 12h6m6 0h6"/></svg>'), pointer;
+  /* Google-style background gradient */
+  .google-bg {
+    background: var(--google-bg-gradient);
+    min-height: 100vh;
   }
 
   /* Improved focus states for accessibility */
   :focus-visible {
-    @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-background;
-  }
-
-  /* Smooth scrolling */
-  html {
-    scroll-behavior: smooth;
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
   }
 
   /* Better selection colors */
@@ -99,13 +97,75 @@
   }
 }
 
-@layer utilities {
-  .glass {
-    @apply bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl border border-white/20 dark:border-white/10 shadow-xl;
+@layer components {
+  /* Google-style pill button */
+  .google-btn {
+    @apply inline-flex items-center justify-center px-6 py-3 text-sm font-medium rounded-full transition-all duration-200;
+  }
+  
+  .google-btn-primary {
+    @apply google-btn bg-[#0B57D0] text-white hover:bg-[#0842A0] hover:shadow-lg active:scale-95;
+  }
+  
+  .google-btn-secondary {
+    @apply google-btn border border-[#0B57D0] text-[#0B57D0] bg-transparent hover:bg-[#E8F0FE] active:scale-95;
+  }
+  
+  .google-btn-outline {
+    @apply google-btn border border-[#DADCE0] text-[#5F6368] bg-transparent hover:bg-gray-50 active:scale-95;
   }
 
-  .glass-card {
-    @apply bg-white/40 dark:bg-slate-900/40 backdrop-blur-md border border-white/20 dark:border-white/10 shadow-lg transition-all duration-300;
+  /* Google-style input */
+  .google-input {
+    @apply w-full px-4 py-3.5 border border-[#DADCE0] rounded-lg text-[#202124] placeholder-[#5F6368] transition-all duration-200;
+    @apply focus:border-[#0B57D0] focus:ring-2 focus:ring-[#0B57D0]/20 focus:outline-none hover:border-[#5F6368];
+  }
+
+  /* Google-style card */
+  .google-card {
+    @apply bg-white border border-[#DADCE0] rounded-xl shadow-sm hover:shadow-md transition-shadow duration-200;
+  }
+
+  /* Email simulation card */
+  .email-card {
+    @apply bg-white border border-[#DADCE0] rounded-xl overflow-hidden shadow-md;
+  }
+
+  .email-header {
+    @apply flex items-start gap-3 p-5 border-b border-[#DADCE0] bg-gray-50/50;
+  }
+
+  .email-avatar {
+    @apply w-11 h-11 rounded-full flex items-center justify-center text-white font-medium text-sm flex-shrink-0 shadow-sm;
+  }
+
+  .email-body {
+    @apply p-6;
+  }
+
+  /* Google header style */
+  .google-header {
+    @apply w-full py-4 px-6 flex items-center justify-between bg-white border-b border-[#DADCE0];
+  }
+
+  /* Result indicators */
+  .result-correct {
+    @apply text-[#1E8E3E];
+  }
+  
+  .result-incorrect {
+    @apply text-[#D93025];
+  }
+}
+
+@layer utilities {
+  /* Google text colors */
+  .text-google-primary {
+    color: var(--google-text-primary);
+  }
+  
+  .text-google-secondary {
+    color: var(--google-text-secondary);
   }
 
   /* Hide scrollbar utility */
@@ -134,49 +194,5 @@
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
     padding-bottom: env(safe-area-inset-bottom);
-  }
-
-  /* Reduced motion support */
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
-  }
-
-  .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400;
-  }
-
-  .animate-float {
-    animation: float 6s ease-in-out infinite;
-  }
-
-  @keyframes float {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-10px);
-    }
-  }
-
-  .animate-pulse-slow {
-    animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  }
-
-  @keyframes pulse {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.5;
-    }
   }
 }

@@ -50,9 +50,25 @@ const config: Config = {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
         },
+        success: {
+          DEFAULT: "hsl(var(--success))",
+          foreground: "hsl(var(--success-foreground))",
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
+        // Google-specific colors
+        google: {
+          blue: "#0B57D0",
+          "blue-hover": "#0842A0",
+          "blue-light": "#E8F0FE",
+          green: "#1E8E3E",
+          red: "#D93025",
+          yellow: "#F9AB00",
+          "text-primary": "#202124",
+          "text-secondary": "#5F6368",
+          border: "#DADCE0",
+        },
         chart: {
           "1": "hsl(var(--chart-1))",
           "2": "hsl(var(--chart-2))",

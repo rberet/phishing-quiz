@@ -1,287 +1,214 @@
 "use client";
 
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Label } from "@/components/ui/label";
-import {
-  CheckCircle2,
-  XCircle,
-  Lightbulb,
-  ArrowRight,
-  Home,
-} from "lucide-react";
 import { QuizQuestion } from "@/lib/supabase";
-import { cn } from "@/lib/utils";
-import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 
 interface QuizCardProps {
   question: QuizQuestion;
-  currentQuestionIndex: number;
-  totalQuestions: number;
-  selectedAnswer: number | null;
-  onAnswerSelect: (index: number) => void;
-  onSubmit: () => void;
+  selectedAnswer: "phishing" | "legitimate" | null;
+  onAnswerSelect: (answer: "phishing" | "legitimate") => void;
   onNext: () => void;
   showExplanation: boolean;
+  isCorrect?: boolean;
+  userName: string;
 }
 
-const difficultyLabels: Record<string, string> = {
-  easy: "Lagano",
-  medium: "Srednje",
-  hard: "Teško",
-};
-
-const categoryLabels: Record<string, string> = {
-  email: "E-mail",
-  url: "URL",
-  message: "Poruka",
-  social: "Društvene mreže",
-  phone: "Telefon",
+// Generate a color based on the first letter
+const getAvatarColor = (name: string) => {
+  const colors = [
+    "#1A73E8", "#EA4335", "#34A853", "#FBBC05", "#9334E6",
+    "#E91E63", "#00BCD4", "#FF5722", "#795548", "#607D8B"
+  ];
+  const index = name.charCodeAt(0) % colors.length;
+  return colors[index];
 };
 
 export function QuizCard({
   question,
-  currentQuestionIndex,
-  totalQuestions,
   selectedAnswer,
   onAnswerSelect,
-  onSubmit,
   onNext,
   showExplanation,
+  isCorrect,
+  userName,
 }: QuizCardProps) {
-  const options = question.options as unknown as string[];
-  const progress = ((currentQuestionIndex + 1) / totalQuestions) * 100;
+  // Parse the example content to extract sender info
+  // Format expected: "Od: Name <email@example.com>\n\nContent..."
+  const parseEmailContent = (content: string) => {
+    const lines = content.split("\n");
+    let senderName = "Pošiljatelj";
+    let senderEmail = "sender@example.com";
+    let subject = "";
+    let body = content;
+
+    for (const line of lines) {
+      if (line.toLowerCase().startsWith("od:") || line.toLowerCase().startsWith("from:")) {
+        const match = line.match(/(?:od|from):\s*(.+?)\s*<?([^>]+@[^>]+)?>?/i);
+        if (match) {
+          senderName = match[1]?.trim() || "Pošiljatelj";
+          senderEmail = match[2]?.trim() || senderName;
+        }
+      } else if (line.toLowerCase().startsWith("predmet:") || line.toLowerCase().startsWith("subject:")) {
+        subject = line.replace(/^(predmet|subject):\s*/i, "").trim();
+      }
+    }
+
+    // Remove headers from body
+    body = content
+      .replace(/^(od|from):.*$/gim, "")
+      .replace(/^(predmet|subject):.*$/gim, "")
+      .trim();
+
+    return { senderName, senderEmail, subject, body };
+  };
+
+  const emailData = parseEmailContent(question.example_content);
 
   return (
-    <div className="space-y-4 animate-in fade-in duration-500">
-      {/* Progress Section */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <div className="space-y-0.5">
-            <p className="text-sm font-medium uppercase tracking-widest text-muted-foreground mb-2">
-              Pitanje {currentQuestionIndex + 1} od {totalQuestions}
-            </p>
-            <h4 className="text-lg font-semibold uppercase tracking-tight">
-              Napredak testa
-            </h4>
+    <div className="max-w-4xl mx-auto px-4 py-8">
+      {/* Result and Explanation (shown after answer) */}
+      {showExplanation && (
+        <div className="text-center mb-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="inline-flex items-center gap-3 mb-6">
+            <div className={`w-16 h-16 rounded-full flex items-center justify-center ${
+              isCorrect ? "bg-google-green/10" : "bg-google-red/10"
+            }`}>
+              {isCorrect ? (
+                <svg className="w-8 h-8 text-google-green" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                </svg>
+              ) : (
+                <svg className="w-8 h-8 text-google-red" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              )}
+            </div>
           </div>
-          <div className="text-right">
-            <p className="text-xl font-semibold text-primary">
-              {progress.toFixed(0)}%
-            </p>
-            <p className="text-base leading-relaxed text-foreground">
-              Završeno
-            </p>
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">
+            <span className={isCorrect ? "text-google-green" : "text-google-red"}>
+              {isCorrect ? "Tačno!" : "Netačno!"}
+            </span>{" "}
+            <span className="text-google-text-primary">
+              {question.is_phishing
+                ? "Ovo je phishing."
+                : "Ovo je legitimna poruka."}
+            </span>
+          </h2>
+          <p className="text-google-text-secondary text-lg max-w-2xl mx-auto mb-8 leading-relaxed">
+            {question.explanation}
+          </p>
+        </div>
+      )}
+
+      {/* Question Prompt (shown before answer) */}
+      {!showExplanation && (
+        <div className="text-center mb-10">
+          <h2 className="text-2xl md:text-3xl font-bold text-google-text-primary mb-6">
+            {question.question_text}
+          </h2>
+          <p className="text-google-text-secondary mb-8 text-base leading-relaxed">
+            Provjerite URL-ove tako da zadržite pokazivač iznad poveznica.
+            Ne brinite, nijedno poveznica neće raditi.
+          </p>
+
+          {/* Answer Buttons */}
+          <div className="flex items-center justify-center gap-4">
+            <button
+              onClick={() => onAnswerSelect("phishing")}
+              disabled={showExplanation}
+              className={`google-btn-primary px-8 py-3.5 text-base transition-all ${
+                selectedAnswer === "phishing" 
+                  ? "ring-4 ring-google-blue/30 scale-105" 
+                  : "hover:scale-105"
+              }`}
+            >
+              Phishing
+            </button>
+            <button
+              onClick={() => onAnswerSelect("legitimate")}
+              disabled={showExplanation}
+              className={`google-btn-primary px-8 py-3.5 text-base transition-all ${
+                selectedAnswer === "legitimate" 
+                  ? "ring-4 ring-google-blue/30 scale-105" 
+                  : "hover:scale-105"
+              }`}
+            >
+              Legitimno
+            </button>
           </div>
         </div>
-        <div className="h-2 w-full overflow-hidden rounded-full bg-secondary/50">
+      )}
+
+      {/* Email Simulation Card */}
+      <div className="email-card shadow-xl max-w-3xl mx-auto">
+        {/* Email Header */}
+        <div className="email-header">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 transition-all duration-500"
-            style={{ width: `${progress}%` }}
-          />
+            className="email-avatar"
+            style={{ backgroundColor: getAvatarColor(emailData.senderName) }}
+          >
+            {emailData.senderName.charAt(0).toUpperCase()}
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 mb-1">
+              <span className="font-semibold text-google-text-primary truncate">
+                {emailData.senderName}
+              </span>
+              <span className="text-google-text-secondary text-sm truncate">
+                &lt;{emailData.senderEmail}&gt;
+              </span>
+            </div>
+            <div className="flex items-center gap-1 text-google-text-secondary text-sm">
+              <span>meni</span>
+              <ChevronDown className="w-4 h-4" />
+            </div>
+          </div>
+          <span className="text-google-text-secondary text-sm whitespace-nowrap">
+            10:25
+          </span>
+        </div>
+
+        {/* Email Body */}
+        <div className="email-body">
+          {emailData.subject && (
+            <h3 className="text-xl font-semibold text-google-text-primary mb-4">
+              {emailData.subject}
+            </h3>
+          )}
+          <div className="text-google-text-primary whitespace-pre-wrap leading-relaxed text-base">
+            {emailData.body.split("\n").map((line, i) => (
+              <p key={i} className="mb-3">
+                {/* Highlight URLs */}
+                {line.split(/(https?:\/\/[^\s]+)/g).map((part, j) =>
+                  /^https?:\/\//.test(part) ? (
+                    <span
+                      key={j}
+                      className="text-google-blue hover:underline cursor-pointer font-medium transition-colors"
+                      title={part}
+                    >
+                      {part}
+                    </span>
+                  ) : (
+                    part
+                  )
+                )}
+              </p>
+            ))}
+          </div>
         </div>
       </div>
 
-      <Card className="border-0 glass shadow-2xl overflow-hidden rounded-[2rem]">
-        <CardHeader className="p-6 sm:p-8 pb-3">
-          <div className="flex flex-wrap items-center gap-2 mb-4">
-            <span
-              className={cn(
-                "px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-tight shadow-sm text-white",
-                question.difficulty === "easy"
-                  ? "bg-emerald-500"
-                  : question.difficulty === "medium"
-                    ? "bg-amber-500"
-                    : "bg-rose-500",
-              )}
-            >
-              {difficultyLabels[question.difficulty] || question.difficulty}
-            </span>
-            <span className="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-tight shadow-sm bg-blue-600 text-white">
-              {categoryLabels[question.category] || question.category}
-            </span>
-          </div>
-          <CardTitle className="text-xl sm:text-2xl font-semibold leading-relaxed">
-            "{question.question_text}"
-          </CardTitle>
-        </CardHeader>
-
-        <CardContent className="p-6 sm:p-8 pt-2 space-y-4">
-          {/* Example Content Container */}
-          <div className="relative group">
-            <div className="absolute -inset-1 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-2xl blur opacity-10 group-hover:opacity-20 transition duration-1000"></div>
-            <div className="rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-border p-6 mb-6">
-              <div className="flex items-center gap-2 mb-4 text-muted-foreground">
-                <div className="flex gap-1">
-                  <div className="w-3 h-3 rounded-full bg-rose-500/20" />
-                  <div className="w-3 h-3 rounded-full bg-amber-500/20" />
-                  <div className="w-3 h-3 rounded-full bg-emerald-500/20" />
-                </div>
-                <span className="text-xs font-mono uppercase">
-                  Primjer napada
-                </span>
-              </div>
-              <p className="text-sm sm:text-base font-mono whitespace-pre-wrap text-gray-700 dark:text-gray-300 break-words leading-relaxed">
-                {question.example_content}
-              </p>
-            </div>
-          </div>
-
-          {/* Answer Options */}
-          <RadioGroup
-            value={selectedAnswer?.toString()}
-            onValueChange={(val) => onAnswerSelect(parseInt(val))}
-            className="space-y-3"
+      {/* Next Button (shown after explanation) */}
+      {showExplanation && (
+        <div className="text-center mt-10">
+          <button
+            onClick={onNext}
+            className="google-btn-secondary px-8 py-3.5 text-base"
           >
-            {options.map((option, index) => {
-              const isSelected = selectedAnswer === index;
-              const isCorrect = index === question.correct_answer;
-              const showCorrect = showExplanation && isCorrect;
-              const showIncorrect = showExplanation && isSelected && !isCorrect;
-
-              return (
-                <div key={index} className="relative group">
-                  <div
-                    className={cn(
-                      "absolute -inset-1 rounded-2xl blur opacity-0 transition duration-300",
-                      showCorrect
-                        ? "bg-emerald-500 opacity-20"
-                        : showIncorrect
-                          ? "bg-rose-500 opacity-20"
-                          : isSelected
-                            ? "bg-blue-500 opacity-20"
-                            : "group-hover:opacity-10 bg-slate-500",
-                    )}
-                  />
-                  <div
-                    role="radio"
-                    aria-checked={isSelected}
-                    aria-disabled={showExplanation}
-                    tabIndex={showExplanation ? -1 : 0}
-                    className={cn(
-                      "flex items-center space-x-3 p-4 rounded-2xl border-2 transition-all cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-900/50",
-                      "focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-                      showCorrect
-                        ? "border-emerald-500 bg-emerald-50/50 dark:bg-emerald-500/10"
-                        : showIncorrect
-                          ? "border-rose-500 bg-rose-50/50 dark:bg-rose-500/10"
-                          : isSelected
-                            ? "border-blue-500 bg-blue-50/50 dark:bg-blue-500/10"
-                            : "border-border hover:border-slate-300 dark:hover:border-slate-700",
-                    )}
-                    onClick={() => !showExplanation && onAnswerSelect(index)}
-                    onKeyDown={(e) => {
-                      if (
-                        !showExplanation &&
-                        (e.key === "Enter" || e.key === " ")
-                      ) {
-                        e.preventDefault();
-                        onAnswerSelect(index);
-                      }
-                    }}
-                  >
-                    <RadioGroupItem
-                      value={index.toString()}
-                      id={`option-${index}`}
-                      className="h-5 w-5"
-                    />
-                    <div
-                      className={cn(
-                        "w-6 h-6 rounded-full border-2 mr-4 flex items-center justify-center transition-all",
-                        isSelected || showCorrect || showIncorrect
-                          ? "scale-110"
-                          : "scale-100",
-                        showCorrect
-                          ? "border-emerald-500 bg-emerald-500"
-                          : showIncorrect
-                            ? "border-rose-500 bg-rose-500"
-                            : isSelected
-                              ? "border-blue-500 bg-blue-500"
-                              : "border-border",
-                      )}
-                    >
-                      {showCorrect && (
-                        <CheckCircle2 className="h-4 w-4 text-white" />
-                      )}
-                      {showIncorrect && (
-                        <XCircle className="h-4 w-4 text-white" />
-                      )}
-                      {isSelected && !showExplanation && (
-                        <div className="w-2 h-2 rounded-full bg-white" />
-                      )}
-                    </div>
-                    <Label
-                      htmlFor={`option-${index}`}
-                      className="flex-1 cursor-pointer text-base font-medium"
-                    >
-                      {option}
-                    </Label>
-                  </div>
-                </div>
-              );
-            })}
-          </RadioGroup>
-
-          {/* Explanation */}
-          {showExplanation && (
-            <div className="rounded-[2rem] bg-gradient-to-br from-blue-500/10 to-indigo-500/10 border border-blue-500/20 p-8 sm:p-10 animate-in slide-in-from-bottom duration-500">
-              <div className="flex items-start gap-3 mb-4">
-                <div className="rounded-2xl bg-blue-600 p-3 shadow-lg shadow-blue-500/30">
-                  <Lightbulb className="h-6 w-6 text-amber-500 dark:text-amber-400 flex-shrink-0 mt-0.5" />
-                </div>
-                <div className="space-y-2">
-                  <p className="text-base leading-relaxed text-bold text-blue-600 dark:text-blue-400 uppercase tracking-widest">
-                    Objašnjenje
-                  </p>
-                  <p className="text-base sm:text-lg text-gray-700 dark:text-gray-300 leading-relaxed font-medium">
-                    {question.explanation}
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-        </CardContent>
-
-        <CardFooter className="p-6 sm:p-8 bg-slate-50 dark:bg-slate-900/50 flex flex-col sm:flex-row justify-between gap-3">
-          <Link href="/" className="flex-1">
-            <Button
-              variant="ghost"
-              className="w-full h-10 rounded-2xl text-sm font-medium"
-            >
-              <Home className="mr-2 h-5 w-5" />
-              Prekinite
-            </Button>
-          </Link>
-
-          {!showExplanation ? (
-            <Button
-              onClick={onSubmit}
-              disabled={selectedAnswer === null}
-              className="h-10 px-6 rounded-2xl text-sm font-semibold shadow-xl shadow-primary/20"
-            >
-              Potvrdite odgovor
-            </Button>
-          ) : (
-            <Button
-              onClick={onNext}
-              size="lg"
-              className="w-full sm:w-auto h-10 rounded-2xl text-sm px-6 shadow-xl shadow-blue-500/20 group"
-            >
-              {currentQuestionIndex < totalQuestions - 1
-                ? "Sljedeće pitanje"
-                : "Pogledajte rezultate"}
-              <ArrowRight className="ml-2 h-5 w-5" />
-            </Button>
-          )}
-        </CardFooter>
-      </Card>
+            Dalje
+          </button>
+        </div>
+      )}
     </div>
   );
 }

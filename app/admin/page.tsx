@@ -1,35 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { supabase, QuizQuestion, QuizAttempt } from "@/lib/supabase";
+import { supabase, QuizQuestion, QuizAttempt, SmtpSettings, EmailCampaign, CampaignRecipient, EmployeeVote } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import {
   Plus,
   Settings,
@@ -42,12 +18,20 @@ import {
   Lock,
   LogOut,
   AlertCircle,
+  Mail,
+  Send,
+  Users,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  Award,
+  Eye,
+  MousePointer,
+  TrendingUp,
 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { hr } from "date-fns/locale";
-import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
 
 const ADMIN_USERNAME = "admin";
 const ADMIN_PASSWORD = "admin123";
@@ -59,14 +43,37 @@ export default function AdminPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
+  const [activeTab, setActiveTab] = useState<"questions" | "results" | "smtp" | "campaigns" | "analytics">("questions");
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  // Form state
+  // SMTP Settings State
+  const [smtpSettings, setSmtpSettings] = useState<SmtpSettings | null>(null);
+  const [smtpForm, setSmtpForm] = useState({
+    host: "",
+    port: "587",
+    username: "",
+    password: "",
+    from_email: "",
+    from_name: "RTVL Sigurnost",
+  });
+
+  // Email Campaigns State
+  const [campaigns, setCampaigns] = useState<EmailCampaign[]>([]);
+  const [campaignRecipients, setCampaignRecipients] = useState<CampaignRecipient[]>([]);
+  const [votes, setVotes] = useState<EmployeeVote[]>([]);
+  const [selectedCampaign, setSelectedCampaign] = useState<string | null>(null);
+  const [campaignForm, setCampaignForm] = useState({
+    name: "Uposlenik mjeseca - Januar 2026",
+    subject: "RTVL: Glasanje za uposlenika mjeseca",
+    body: "Poštovani {{ime}},\n\nPogledaj kako su kolege glasale za uposlenika mjeseca za mjesec januar.\n\nKliknite na link ispod da odaberete svog favorita:\n{{link}}\n\nSrdačan pozdrav,\nRTVL Tim",
+    month_year: "januar-2026",
+  });
+
   const [formData, setFormData] = useState({
     question_text: "",
     example_content: "",
-    options: ["", "", "", ""],
+    options: ["Phishing", "Legitimno"],
     correct_answer: "0",
     explanation: "",
     difficulty: "easy",
@@ -83,7 +90,7 @@ export default function AdminPage() {
   }, []);
 
   const loadData = async () => {
-    await Promise.all([loadQuestions(), loadAttempts()]);
+    await Promise.all([loadQuestions(), loadAttempts(), loadSmtpSettings(), loadCampaigns(), loadVotes()]);
   };
 
   const loadQuestions = async () => {
@@ -102,6 +109,49 @@ export default function AdminPage() {
       .order("completed_at", { ascending: false });
     if (data) setAttempts(data);
     if (error) toast.error("Greška pri učitavanju rezultata");
+  };
+
+  const loadSmtpSettings = async () => {
+    const { data, error } = await supabase
+      .from("smtp_settings")
+      .select("*")
+      .eq("is_active", true)
+      .single();
+    if (data) {
+      setSmtpSettings(data);
+      setSmtpForm({
+        host: data.host,
+        port: data.port.toString(),
+        username: data.username,
+        password: data.password,
+        from_email: data.from_email,
+        from_name: data.from_name,
+      });
+    }
+  };
+
+  const loadCampaigns = async () => {
+    const { data, error } = await supabase
+      .from("email_campaigns")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (data) setCampaigns(data);
+  };
+
+  const loadCampaignRecipients = async (campaignId: string) => {
+    const { data, error } = await supabase
+      .from("campaign_recipients")
+      .select("*")
+      .eq("campaign_id", campaignId);
+    if (data) setCampaignRecipients(data);
+  };
+
+  const loadVotes = async () => {
+    const { data, error } = await supabase
+      .from("employee_votes")
+      .select("*")
+      .order("voted_at", { ascending: false });
+    if (data) setVotes(data);
   };
 
   const handleLogin = (e: React.FormEvent) => {
@@ -130,6 +180,7 @@ export default function AdminPage() {
       ...formData,
       correct_answer: parseInt(formData.correct_answer),
       order_number: parseInt(formData.order_number.toString()),
+      is_phishing: formData.correct_answer === "0",
     };
 
     if (isEditing && editingId) {
@@ -165,7 +216,7 @@ export default function AdminPage() {
     setFormData({
       question_text: "",
       example_content: "",
-      options: ["", "", "", ""],
+      options: ["Phishing", "Legitimno"],
       correct_answer: "0",
       explanation: "",
       difficulty: "easy",
@@ -219,511 +270,961 @@ export default function AdminPage() {
     }
   };
 
+  // SMTP Settings handlers
+  const handleSaveSmtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const smtpData = {
+      host: smtpForm.host,
+      port: parseInt(smtpForm.port),
+      username: smtpForm.username,
+      password: smtpForm.password,
+      from_email: smtpForm.from_email,
+      from_name: smtpForm.from_name,
+      is_active: true,
+    };
+
+    if (smtpSettings?.id) {
+      const { error } = await supabase
+        .from("smtp_settings")
+        .update(smtpData)
+        .eq("id", smtpSettings.id);
+      if (!error) {
+        toast.success("SMTP postavke ažurirane");
+        loadSmtpSettings();
+      } else {
+        toast.error("Greška pri ažuriranju SMTP postavki");
+      }
+    } else {
+      const { error } = await supabase
+        .from("smtp_settings")
+        .insert([smtpData]);
+      if (!error) {
+        toast.success("SMTP postavke spremljene");
+        loadSmtpSettings();
+      } else {
+        toast.error("Greška pri spremanju SMTP postavki");
+      }
+    }
+  };
+
+  // Campaign handlers
+  const handleCreateCampaign = async () => {
+    const { data, error } = await supabase
+      .from("email_campaigns")
+      .insert([{
+        name: campaignForm.name,
+        subject: campaignForm.subject,
+        body: campaignForm.body,
+        campaign_type: "employee_of_month",
+        month_year: campaignForm.month_year,
+        status: "draft",
+        total_recipients: attempts.length,
+      }])
+      .select()
+      .single();
+
+    if (!error && data) {
+      // Add all participants as recipients
+      const recipients = attempts.map(a => ({
+        campaign_id: data.id,
+        participant_id: a.id,
+        email: a.email,
+        first_name: a.first_name,
+      }));
+
+      await supabase.from("campaign_recipients").insert(recipients);
+      toast.success("Kampanja kreirana s " + attempts.length + " primatelja");
+      loadCampaigns();
+    } else {
+      toast.error("Greška pri kreiranju kampanje");
+    }
+  };
+
+  const handleSendCampaign = async (campaignId: string) => {
+    if (!smtpSettings) {
+      toast.error("Molimo konfigurirajte SMTP postavke prije slanja");
+      return;
+    }
+
+    if (!confirm("Jeste li sigurni da želite poslati kampanju? Emailovi će se slati u intervalima tijekom 7 dana.")) return;
+
+    // Update campaign status
+    await supabase
+      .from("email_campaigns")
+      .update({ status: "sending", sent_at: new Date().toISOString() })
+      .eq("id", campaignId);
+
+    // In a real implementation, this would trigger a server-side job
+    // For demo purposes, we'll simulate marking recipients as sent
+    const { data: recipients } = await supabase
+      .from("campaign_recipients")
+      .select("*")
+      .eq("campaign_id", campaignId);
+
+    if (recipients) {
+      // Simulate sending emails over 7 days (in batches)
+      const batchSize = Math.ceil(recipients.length / 7);
+      
+      for (let i = 0; i < recipients.length; i++) {
+        const sendDate = new Date();
+        sendDate.setDate(sendDate.getDate() + Math.floor(i / batchSize));
+        
+        await supabase
+          .from("campaign_recipients")
+          .update({ sent_at: sendDate.toISOString() })
+          .eq("id", recipients[i].id);
+      }
+    }
+
+    await supabase
+      .from("email_campaigns")
+      .update({ status: "sent" })
+      .eq("id", campaignId);
+
+    toast.success("Kampanja pokrenuta! Emailovi se šalju tijekom 7 dana.");
+    loadCampaigns();
+  };
+
+  const handleSimulateClick = async (recipientId: string) => {
+    await supabase
+      .from("campaign_recipients")
+      .update({ clicked_at: new Date().toISOString() })
+      .eq("id", recipientId);
+
+    // Update campaign click count
+    const recipient = campaignRecipients.find(r => r.id === recipientId);
+    if (recipient) {
+      const campaign = campaigns.find(c => c.id === recipient.campaign_id);
+      if (campaign) {
+        await supabase
+          .from("email_campaigns")
+          .update({ total_clicked: (campaign.total_clicked || 0) + 1 })
+          .eq("id", campaign.id);
+      }
+    }
+
+    toast.success("Klik zabilježen");
+    if (selectedCampaign) loadCampaignRecipients(selectedCampaign);
+    loadCampaigns();
+  };
+
+  // Calculate analytics
+  const getAnalytics = () => {
+    const totalParticipants = attempts.length;
+    const uniqueEmails = new Set(attempts.map(a => a.email)).size;
+    const avgScore = attempts.length > 0 
+      ? Math.round(attempts.reduce((sum, a) => sum + a.percentage, 0) / attempts.length) 
+      : 0;
+    const totalCampaigns = campaigns.length;
+    const totalClicks = campaigns.reduce((sum, c) => sum + (c.total_clicked || 0), 0);
+    const totalVotes = votes.length;
+
+    return { totalParticipants, uniqueEmails, avgScore, totalCampaigns, totalClicks, totalVotes };
+  };
+
+  const analytics = getAnalytics();
+
+  // Login Screen
   if (!isLoggedIn) {
     return (
-      <div className="flex min-h-[70vh] items-center justify-center p-4">
-        <motion.div
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          className="w-full max-w-md"
-        >
-          <Card className="border-0 glass shadow-2xl rounded-[3rem] overflow-hidden">
-            <CardHeader className="p-8 text-center">
-              <div className="mx-auto mb-4 w-14 h-14 rounded-3xl bg-primary flex items-center justify-center shadow-xl shadow-primary/20">
-                <Lock className="h-7 w-7 text-primary-foreground" />
+      <div
+        className="min-h-[calc(100vh-65px)] flex items-center justify-center px-4"
+        style={{ background: "radial-gradient(ellipse at top, #E8F0FE 0%, #FFFFFF 60%)" }}
+      >
+        <div className="w-full max-w-md">
+          <div className="bg-white border border-google-border rounded-xl p-8 shadow-sm">
+            <div className="text-center mb-8">
+              <div className="w-16 h-16 rounded-full bg-google-blue/10 flex items-center justify-center mx-auto mb-4">
+                <Lock className="w-8 h-8 text-google-blue" />
               </div>
-              <CardTitle className="text-2xl font-semibold uppercase tracking-tight">
+              <h1 className="text-2xl font-normal text-google-text-primary">
                 Administratorski pristup
-              </CardTitle>
-              <CardDescription className="text-lg">
-                Unesite administratorske podatke za pristup sustavu
-              </CardDescription>
-            </CardHeader>
-            <form onSubmit={handleLogin}>
-              <CardContent className="p-8 pt-0 space-y-5">
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label className="text-xs font-semibold uppercase tracking-widest text-muted-foreground ml-1">
-                      Korisničko ime
-                    </Label>
-                    <Input
-                      type="text"
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                      className="h-12 rounded-2xl border-2 px-5 text-base"
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-xs font-semibold uppercase tracking-widest text-muted-foreground ml-1">
-                      Lozinka
-                    </Label>
-                    <Input
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="h-12 rounded-2xl border-2 px-5 text-base"
-                      required
-                    />
-                  </div>
+              </h1>
+              <p className="text-google-text-secondary mt-2">
+                Unesite podatke za prijavu
+              </p>
+            </div>
+
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div>
+                <Label className="text-sm text-google-text-secondary">
+                  Korisničko ime
+                </Label>
+                <Input
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  className="google-input mt-1"
+                  required
+                />
+              </div>
+              <div>
+                <Label className="text-sm text-google-text-secondary">
+                  Lozinka
+                </Label>
+                <Input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="google-input mt-1"
+                  required
+                />
+              </div>
+
+              {loginError && (
+                <div className="p-3 rounded-lg bg-google-red/10 border border-google-red/20 text-google-red text-sm flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4" />
+                  {loginError}
                 </div>
-                {loginError && (
-                  <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-sm font-semibold flex items-center gap-2">
-                    <AlertCircle className="h-4 w-4" />
-                    {loginError}
-                  </div>
-                )}
-              </CardContent>
-              <CardFooter className="p-6 pt-0">
-                <Button
-                  type="submit"
-                  className="w-full h-10 rounded-2xl text-sm font-semibold shadow-xl shadow-primary/20"
-                >
-                  Prijavite se
-                </Button>
-              </CardFooter>
+              )}
+
+              <Button type="submit" className="w-full google-btn-primary">
+                Prijavite se
+              </Button>
             </form>
-          </Card>
-        </motion.div>
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto px-4 py-6 sm:px-6 lg:px-8 space-y-6">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 animate-in fade-in duration-700">
-        <div>
-          <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-primary rounded-xl">
-              <Settings className="h-6 w-6 text-primary-foreground" />
+    <div
+      className="min-h-[calc(100vh-65px)] py-8"
+      style={{ background: "radial-gradient(ellipse at top, #E8F0FE 0%, #FFFFFF 60%)" }}
+    >
+      <div className="max-w-7xl mx-auto px-4">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-full bg-google-blue flex items-center justify-center">
+              <Settings className="w-6 h-6 text-white" />
             </div>
-            <h1 className="text-3xl font-semibold uppercase tracking-tight text-gradient">
-              Kontrolna ploča
-            </h1>
+            <div>
+              <h1 className="text-2xl font-normal text-google-text-primary">
+                Kontrolna ploča
+              </h1>
+              <p className="text-google-text-secondary text-sm">
+                Upravljanje pitanjima, rezultatima i email kampanjama
+              </p>
+            </div>
           </div>
-          <p className="text-lg text-muted-foreground font-medium">
-            Upravljajte pitanjima i nadgledajte rezultate testiranja.
-          </p>
+          <Button
+            variant="outline"
+            onClick={handleLogout}
+            className="text-google-red border-google-red/30 hover:bg-google-red/5"
+          >
+            <LogOut className="w-4 h-4 mr-2" />
+            Odjava
+          </Button>
         </div>
-        <Button
-          variant="outline"
-          className="h-10 rounded-xl glass font-semibold text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300"
-          onClick={handleLogout}
-        >
-          <LogOut className="mr-2 h-5 w-5" />
-          Odjavite se
-        </Button>
-      </div>
 
-      <Tabs defaultValue="questions" className="space-y-5">
-        <TabsList className="h-16 p-2 rounded-2xl glass border border-white/20">
-          <TabsTrigger
-            value="questions"
-            className="rounded-xl px-8 font-semibold uppercase tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+        {/* Stats Overview */}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+          <div className="bg-white border border-google-border rounded-xl p-4">
+            <div className="flex items-center gap-2 text-google-text-secondary mb-1">
+              <Users className="w-4 h-4" />
+              <span className="text-xs">Sudionici</span>
+            </div>
+            <p className="text-2xl font-medium text-google-text-primary">{analytics.totalParticipants}</p>
+          </div>
+          <div className="bg-white border border-google-border rounded-xl p-4">
+            <div className="flex items-center gap-2 text-google-text-secondary mb-1">
+              <Mail className="w-4 h-4" />
+              <span className="text-xs">Emailova</span>
+            </div>
+            <p className="text-2xl font-medium text-google-text-primary">{analytics.uniqueEmails}</p>
+          </div>
+          <div className="bg-white border border-google-border rounded-xl p-4">
+            <div className="flex items-center gap-2 text-google-text-secondary mb-1">
+              <TrendingUp className="w-4 h-4" />
+              <span className="text-xs">Prosječan rezultat</span>
+            </div>
+            <p className="text-2xl font-medium text-google-blue">{analytics.avgScore}%</p>
+          </div>
+          <div className="bg-white border border-google-border rounded-xl p-4">
+            <div className="flex items-center gap-2 text-google-text-secondary mb-1">
+              <Send className="w-4 h-4" />
+              <span className="text-xs">Kampanje</span>
+            </div>
+            <p className="text-2xl font-medium text-google-text-primary">{analytics.totalCampaigns}</p>
+          </div>
+          <div className="bg-white border border-google-border rounded-xl p-4">
+            <div className="flex items-center gap-2 text-google-text-secondary mb-1">
+              <MousePointer className="w-4 h-4" />
+              <span className="text-xs">Klikovi</span>
+            </div>
+            <p className="text-2xl font-medium text-google-green">{analytics.totalClicks}</p>
+          </div>
+          <div className="bg-white border border-google-border rounded-xl p-4">
+            <div className="flex items-center gap-2 text-google-text-secondary mb-1">
+              <Award className="w-4 h-4" />
+              <span className="text-xs">Glasovi</span>
+            </div>
+            <p className="text-2xl font-medium text-google-yellow">{analytics.totalVotes}</p>
+          </div>
+        </div>
+
+        {/* Tabs */}
+        <div className="flex flex-wrap gap-2 mb-6">
+          <button
+            onClick={() => setActiveTab("questions")}
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${activeTab === "questions"
+                ? "bg-google-blue text-white"
+                : "bg-white border border-google-border text-google-text-secondary hover:bg-gray-50"
+              }`}
           >
-            <Database className="mr-2 h-4 w-4" />
-            Pitanja
-          </TabsTrigger>
-          <TabsTrigger
-            value="results"
-            className="rounded-xl px-8 font-semibold uppercase tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+            <Database className="w-4 h-4 inline mr-2" />
+            Pitanja ({questions.length})
+          </button>
+          <button
+            onClick={() => setActiveTab("results")}
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${activeTab === "results"
+                ? "bg-google-blue text-white"
+                : "bg-white border border-google-border text-google-text-secondary hover:bg-gray-50"
+              }`}
           >
-            <BarChart3 className="mr-2 h-4 w-4" />
-            Rezultati
-          </TabsTrigger>
-        </TabsList>
+            <BarChart3 className="w-4 h-4 inline mr-2" />
+            Rezultati ({attempts.length})
+          </button>
+          <button
+            onClick={() => setActiveTab("smtp")}
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${activeTab === "smtp"
+                ? "bg-google-blue text-white"
+                : "bg-white border border-google-border text-google-text-secondary hover:bg-gray-50"
+              }`}
+          >
+            <Mail className="w-4 h-4 inline mr-2" />
+            SMTP Postavke
+          </button>
+          <button
+            onClick={() => setActiveTab("campaigns")}
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${activeTab === "campaigns"
+                ? "bg-google-blue text-white"
+                : "bg-white border border-google-border text-google-text-secondary hover:bg-gray-50"
+              }`}
+          >
+            <Send className="w-4 h-4 inline mr-2" />
+            Email Kampanje ({campaigns.length})
+          </button>
+          <button
+            onClick={() => setActiveTab("analytics")}
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${activeTab === "analytics"
+                ? "bg-google-blue text-white"
+                : "bg-white border border-google-border text-google-text-secondary hover:bg-gray-50"
+              }`}
+          >
+            <Award className="w-4 h-4 inline mr-2" />
+            Glasanje & Analitika
+          </button>
+        </div>
 
-        <TabsContent
-          value="questions"
-          className="space-y-12 animate-in fade-in slide-in-from-bottom duration-500"
-        >
-          {/* Question Form */}
-          <Card className="border-0 glass shadow-2xl rounded-[3rem] overflow-hidden">
-            <CardHeader className="p-10">
-              <CardTitle className="text-2xl font-semibold uppercase tracking-tight flex items-center gap-3">
-                {isEditing ? (
-                  <Edit2 className="h-6 w-6" />
-                ) : (
-                  <Plus className="h-6 w-6" />
-                )}
-                {isEditing ? "Uredite pitanje" : "Novo pitanje"}
-              </CardTitle>
-              <CardDescription className="text-lg">
-                Konfigurirajte parametre pitanja
-              </CardDescription>
-            </CardHeader>
-            <form onSubmit={handleSubmit}>
-              <CardContent className="p-10 pt-0 space-y-8">
-                <div className="grid md:grid-cols-2 gap-8">
-                  <div className="space-y-6">
-                    <div className="space-y-2">
-                      <Label className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                        Tekst pitanja
-                      </Label>
-                      <Input
-                        value={formData.question_text}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            question_text: e.target.value,
-                          })
-                        }
-                        className="h-14 rounded-2xl border-2"
-                        placeholder="Npr. Da li je ovaj e-mail pokušaj fišinga?"
-                        required
-                      />
-                    </div>
+        {/* Questions Tab */}
+        {activeTab === "questions" && (
+          <div className="space-y-6">
+            {/* Question Form */}
+            <div className="bg-white border border-google-border rounded-xl p-6">
+              <h2 className="text-lg font-medium text-google-text-primary flex items-center gap-2 mb-6">
+                {isEditing ? <Edit2 className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+                {isEditing ? "Uredi pitanje" : "Novo pitanje"}
+              </h2>
 
-                    <div className="space-y-2">
-                      <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">
-                        Primjer napada
-                      </Label>
-                      <Textarea
-                        value={formData.example_content}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            example_content: e.target.value,
-                          })
-                        }
-                        className="min-h-[150px] rounded-2xl border-2 font-mono p-4"
-                        placeholder="Unesite tekst e-maila ili poruke..."
-                        required
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">
-                          Težina
-                        </Label>
-                        <Select
-                          value={formData.difficulty}
-                          onValueChange={(val) =>
-                            setFormData({ ...formData, difficulty: val })
-                          }
-                        >
-                          <SelectTrigger className="h-14 rounded-2xl border-2">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="easy">Lagano</SelectItem>
-                            <SelectItem value="medium">Srednje</SelectItem>
-                            <SelectItem value="hard">Teško</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-2">
-                        <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">
-                          Kategorija
-                        </Label>
-                        <Select
-                          value={formData.category}
-                          onValueChange={(val) =>
-                            setFormData({ ...formData, category: val })
-                          }
-                        >
-                          <SelectTrigger className="h-14 rounded-2xl border-2">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="email">E-mail</SelectItem>
-                            <SelectItem value="url">URL</SelectItem>
-                            <SelectItem value="message">Poruka</SelectItem>
-                            <SelectItem value="social">
-                              Društvene mreže
-                            </SelectItem>
-                            <SelectItem value="phone">Telefon</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-sm text-google-text-secondary">
+                      Tekst pitanja
+                    </Label>
+                    <Input
+                      value={formData.question_text}
+                      onChange={(e) => setFormData({ ...formData, question_text: e.target.value })}
+                      className="google-input mt-1"
+                      placeholder="Npr. Da li je ovaj e-mail pokušaj phishinga?"
+                      required
+                    />
                   </div>
-
-                  <div className="space-y-6">
-                    <div className="space-y-4">
-                      <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">
-                        Opcije odgovora
-                      </Label>
-                      {formData.options.map((opt, i) => (
-                        <div key={i} className="flex gap-3">
-                          <div
-                            className={cn(
-                              "w-14 h-14 rounded-2xl flex items-center justify-center font-black text-white shrink-0",
-                              parseInt(formData.correct_answer) === i
-                                ? "bg-emerald-500"
-                                : "bg-slate-200 dark:bg-slate-800 text-slate-500",
-                            )}
-                          >
-                            {i + 1}
-                          </div>
-                          <Input
-                            value={opt}
-                            onChange={(e) => {
-                              const newOpts = [...formData.options];
-                              newOpts[i] = e.target.value;
-                              setFormData({ ...formData, options: newOpts });
-                            }}
-                            className="h-14 rounded-2xl border-2"
-                            placeholder={`Opcija ${i + 1}`}
-                            required
-                          />
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">
-                        Točan odgovor (indeks)
-                      </Label>
-                      <Select
-                        value={formData.correct_answer}
-                        onValueChange={(val) =>
-                          setFormData({ ...formData, correct_answer: val })
-                        }
+                  <div className="grid grid-cols-3 gap-2">
+                    <div>
+                      <Label className="text-sm text-google-text-secondary">Težina</Label>
+                      <select
+                        value={formData.difficulty}
+                        onChange={(e) => setFormData({ ...formData, difficulty: e.target.value })}
+                        className="google-input mt-1"
                       >
-                        <SelectTrigger className="h-14 rounded-2xl border-2">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {formData.options.map((_, i) => (
-                            <SelectItem key={i} value={i.toString()}>
-                              Opcija {i + 1}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                        <option value="easy">Lagano</option>
+                        <option value="medium">Srednje</option>
+                        <option value="hard">Teško</option>
+                      </select>
                     </div>
-
-                    <div className="space-y-2">
-                      <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">
-                        Redni broj
-                      </Label>
-                      <Input
-                        type="number"
-                        value={formData.order_number}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            order_number: parseInt(e.target.value),
-                          })
-                        }
-                        className="h-14 rounded-2xl border-2"
-                        required
-                      />
+                    <div>
+                      <Label className="text-sm text-google-text-secondary">Kategorija</Label>
+                      <select
+                        value={formData.category}
+                        onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                        className="google-input mt-1"
+                      >
+                        <option value="email">E-mail</option>
+                        <option value="url">URL</option>
+                        <option value="message">Poruka</option>
+                        <option value="social">Društvene mreže</option>
+                      </select>
+                    </div>
+                    <div>
+                      <Label className="text-sm text-google-text-secondary">Točan odgovor</Label>
+                      <select
+                        value={formData.correct_answer}
+                        onChange={(e) => setFormData({ ...formData, correct_answer: e.target.value })}
+                        className="google-input mt-1"
+                      >
+                        <option value="0">Phishing</option>
+                        <option value="1">Legitimno</option>
+                      </select>
                     </div>
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">
-                    Objašnjenje (prikazuje se nakon odgovora)
+                <div>
+                  <Label className="text-sm text-google-text-secondary">
+                    Primjer e-maila/poruke
                   </Label>
                   <Textarea
-                    value={formData.explanation}
-                    onChange={(e) =>
-                      setFormData({ ...formData, explanation: e.target.value })
-                    }
-                    className="min-h-[100px] rounded-2xl border-2 p-4"
-                    placeholder="Obrazloženje zašto je odgovor (ne)ispravan"
+                    value={formData.example_content}
+                    onChange={(e) => setFormData({ ...formData, example_content: e.target.value })}
+                    className="google-input mt-1 min-h-[120px] font-mono text-sm"
+                    placeholder="Od: sender@example.com&#10;Predmet: Važna obavijest&#10;&#10;Sadržaj poruke..."
                     required
                   />
                 </div>
-              </CardContent>
-              <CardFooter className="p-10 pt-0 flex gap-4">
-                <Button
-                  type="submit"
-                  className="h-14 rounded-2xl px-12 text-lg font-semibold shadow-xl shadow-primary/20"
-                >
-                  <Save className="mr-2 h-5 w-5" />
-                  {isEditing ? "Spremite promjene" : "Kreirajte pitanje"}
-                </Button>
-                {isEditing && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    className="h-14 rounded-2xl px-8"
-                    onClick={resetForm}
-                  >
-                    <X className="mr-2 h-5 w-5" />
-                    Odustanite
-                  </Button>
-                )}
-              </CardFooter>
-            </form>
-          </Card>
 
-          {/* Questions Table */}
-          <Card className="border-0 glass shadow-2xl rounded-[3rem] overflow-hidden">
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader className="bg-slate-50 dark:bg-slate-900/50">
-                  <TableRow className="border-border">
-                    <TableHead className="w-16 text-center font-semibold uppercase tracking-widest py-6">
-                      #
-                    </TableHead>
-                    <TableHead className="font-semibold uppercase tracking-widest py-6">
-                      Pitanje
-                    </TableHead>
-                    <TableHead className="font-semibold uppercase tracking-widest py-6">
-                      Kategorija
-                    </TableHead>
-                    <TableHead className="font-semibold uppercase tracking-widest py-6">
-                      Težina
-                    </TableHead>
-                    <TableHead className="text-right font-semibold uppercase tracking-widest py-6">
-                      Akcije
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
+                <div>
+                  <Label className="text-sm text-google-text-secondary">
+                    Objašnjenje
+                  </Label>
+                  <Textarea
+                    value={formData.explanation}
+                    onChange={(e) => setFormData({ ...formData, explanation: e.target.value })}
+                    className="google-input mt-1"
+                    placeholder="Zašto je ovo phishing / legitimna poruka..."
+                    required
+                  />
+                </div>
+
+                <div className="flex gap-2">
+                  <Button type="submit" className="google-btn-primary">
+                    <Save className="w-4 h-4 mr-2" />
+                    {isEditing ? "Spremi promjene" : "Dodaj pitanje"}
+                  </Button>
+                  {isEditing && (
+                    <Button type="button" variant="outline" onClick={resetForm}>
+                      <X className="w-4 h-4 mr-2" />
+                      Odustani
+                    </Button>
+                  )}
+                </div>
+              </form>
+            </div>
+
+            {/* Questions List */}
+            <div className="bg-white border border-google-border rounded-xl overflow-hidden">
+              <table className="w-full">
+                <thead className="bg-gray-50 border-b border-google-border">
+                  <tr>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">#</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">Pitanje</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">Kategorija</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">Težina</th>
+                    <th className="px-4 py-3 text-right text-xs font-medium text-google-text-secondary uppercase">Akcije</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-google-border">
                   {questions.map((q) => (
-                    <TableRow
-                      key={q.id}
-                      className="border-border group hover:bg-white/40"
-                    >
-                      <TableCell className="text-center font-bold">
-                        {q.order_number}
-                      </TableCell>
-                      <TableCell className="max-w-md font-medium truncate">
-                        {q.question_text}
-                      </TableCell>
-                      <TableCell>
-                        <span className="px-3 py-1 bg-primary/10 text-primary rounded-lg text-xs font-semibold uppercase">
+                    <tr key={q.id} className="hover:bg-gray-50">
+                      <td className="px-4 py-3 text-google-text-primary font-medium">{q.order_number}</td>
+                      <td className="px-4 py-3 text-google-text-primary max-w-xs truncate">{q.question_text}</td>
+                      <td className="px-4 py-3">
+                        <span className="px-2 py-1 text-xs font-medium bg-google-blue/10 text-google-blue rounded-full">
                           {q.category}
                         </span>
-                      </TableCell>
-                      <TableCell>
-                        <span
-                          className={cn(
-                            "px-3 py-1 rounded-lg text-xs font-semibold uppercase",
-                            q.difficulty === "easy"
-                              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                              : q.difficulty === "medium"
-                                ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                                : "bg-rose-500/10 text-rose-600 dark:text-rose-400",
-                          )}
-                        >
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className={`px-2 py-1 text-xs font-medium rounded-full ${q.difficulty === "easy" ? "bg-google-green/10 text-google-green" :
+                            q.difficulty === "medium" ? "bg-google-yellow/10 text-google-yellow" :
+                              "bg-google-red/10 text-google-red"
+                          }`}>
                           {q.difficulty === "easy" ? "Lagano" : q.difficulty === "medium" ? "Srednje" : "Teško"}
                         </span>
-                      </TableCell>
-                      <TableCell className="text-right py-4">
-                        <div className="flex justify-end gap-2">
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            className="rounded-xl h-10 w-10 text-blue-600 dark:text-blue-400"
-                            onClick={() => handleEdit(q)}
-                          >
-                            <Edit2 className="h-5 w-5" />
-                          </Button>
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            className="rounded-xl h-10 w-10 text-rose-600 dark:text-rose-400"
-                            onClick={() => handleDelete(q.id)}
-                          >
-                            <Trash2 className="h-5 w-5" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <button onClick={() => handleEdit(q)} className="p-2 text-google-blue hover:bg-google-blue/10 rounded-lg">
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+                        <button onClick={() => handleDelete(q.id)} className="p-2 text-google-red hover:bg-google-red/10 rounded-lg ml-1">
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </td>
+                    </tr>
                   ))}
-                </TableBody>
-              </Table>
+                </tbody>
+              </table>
             </div>
-          </Card>
-        </TabsContent>
+          </div>
+        )}
 
-        <TabsContent
-          value="results"
-          className="space-y-8 animate-in fade-in slide-in-from-bottom duration-500"
-        >
-          <Card className="border-0 glass shadow-2xl rounded-[3rem] overflow-hidden">
+        {/* Results Tab */}
+        {activeTab === "results" && (
+          <div className="bg-white border border-google-border rounded-xl overflow-hidden">
             <div className="overflow-x-auto">
-              <Table>
-                <TableHeader className="bg-slate-50 dark:bg-slate-900/50">
-                  <TableRow className="border-border">
-                    <TableHead className="font-semibold uppercase tracking-widest py-6">
-                      Ispitanik
-                    </TableHead>
-                    <TableHead className="text-center font-semibold uppercase tracking-widest py-6">
-                      Postotak
-                    </TableHead>
-                    <TableHead className="text-center font-semibold uppercase tracking-widest py-6">
-                      Tačnih
-                    </TableHead>
-                    <TableHead className="text-center font-semibold uppercase tracking-widest py-6">
-                      Vrijeme
-                    </TableHead>
-                    <TableHead className="font-semibold uppercase tracking-widest py-6">
-                      Završeno
-                    </TableHead>
-                    <TableHead className="text-right font-semibold uppercase tracking-widest py-6">
-                      Akcije
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
+              <table className="w-full">
+                <thead className="bg-gray-50 border-b border-google-border">
+                  <tr>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">Ime</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">Email</th>
+                    <th className="px-4 py-3 text-center text-xs font-medium text-google-text-secondary uppercase">Rezultat</th>
+                    <th className="px-4 py-3 text-center text-xs font-medium text-google-text-secondary uppercase">Vrijeme</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">Datum</th>
+                    <th className="px-4 py-3 text-right text-xs font-medium text-google-text-secondary uppercase">Akcije</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-google-border">
                   {attempts.map((a) => (
-                    <TableRow
-                      key={a.id}
-                      className="border-border hover:bg-white/40"
-                    >
-                      <TableCell>
-                        <p className="font-semibold text-lg">{a.first_name}</p>
-                        <p className="text-xs text-muted-foreground truncate max-w-[200px]">
-                          {a.email}
-                        </p>
-                        <p className="text-xs text-muted-foreground font-medium">
-                          {a.id.substring(0, 8)}
-                        </p>
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <span
-                          className={cn(
-                            "text-xl font-semibold",
-                            a.percentage >= 80
-                              ? "text-emerald-600 dark:text-emerald-400"
-                              : a.percentage >= 50
-                                ? "text-blue-600 dark:text-blue-400"
-                                : "text-rose-600 dark:text-rose-400",
-                          )}
-                        >
+                    <tr key={a.id} className="hover:bg-gray-50">
+                      <td className="px-4 py-3">
+                        <p className="font-medium text-google-text-primary">{a.first_name}</p>
+                      </td>
+                      <td className="px-4 py-3">
+                        <p className="text-sm text-google-text-secondary">{a.email}</p>
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        <span className={`text-lg font-medium ${a.percentage >= 80 ? "text-google-green" :
+                            a.percentage >= 50 ? "text-google-blue" : "text-google-red"
+                          }`}>
                           {a.percentage.toFixed(0)}%
                         </span>
-                      </TableCell>
-                      <TableCell className="text-center font-semibold text-lg">
-                        {a.score} / {a.total_questions}
-                      </TableCell>
-                      <TableCell className="text-center font-medium">
-                        {Math.floor(a.time_taken_seconds / 60)}m{" "}
-                        {a.time_taken_seconds % 60}s
-                      </TableCell>
-                      <TableCell className="font-medium">
-                        {format(new Date(a.completed_at), "d.M.yyyy. HH:mm", {
-                          locale: hr,
-                        })}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="rounded-xl text-rose-600 dark:text-rose-400"
-                          onClick={() => handleDeleteAttempt(a.id)}
-                        >
-                          <Trash2 className="h-5 w-5" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
+                      </td>
+                      <td className="px-4 py-3 text-center text-google-text-secondary">
+                        {Math.floor(a.time_taken_seconds / 60)}m {a.time_taken_seconds % 60}s
+                      </td>
+                      <td className="px-4 py-3 text-google-text-secondary">
+                        {format(new Date(a.completed_at), "d.M.yyyy. HH:mm", { locale: hr })}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <button onClick={() => handleDeleteAttempt(a.id)} className="p-2 text-google-red hover:bg-google-red/10 rounded-lg">
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </td>
+                    </tr>
                   ))}
-                </TableBody>
-              </Table>
+                </tbody>
+              </table>
             </div>
-          </Card>
-        </TabsContent>
-      </Tabs>
+          </div>
+        )}
+
+        {/* SMTP Settings Tab */}
+        {activeTab === "smtp" && (
+          <div className="bg-white border border-google-border rounded-xl p-6">
+            <h2 className="text-lg font-medium text-google-text-primary flex items-center gap-2 mb-6">
+              <Mail className="w-5 h-5" />
+              SMTP Postavke za slanje emailova
+            </h2>
+
+            <form onSubmit={handleSaveSmtp} className="space-y-4 max-w-2xl">
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-sm text-google-text-secondary">SMTP Host</Label>
+                  <Input
+                    value={smtpForm.host}
+                    onChange={(e) => setSmtpForm({ ...smtpForm, host: e.target.value })}
+                    className="google-input mt-1"
+                    placeholder="smtp.gmail.com"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label className="text-sm text-google-text-secondary">Port</Label>
+                  <Input
+                    value={smtpForm.port}
+                    onChange={(e) => setSmtpForm({ ...smtpForm, port: e.target.value })}
+                    className="google-input mt-1"
+                    placeholder="587"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-sm text-google-text-secondary">Korisničko ime</Label>
+                  <Input
+                    value={smtpForm.username}
+                    onChange={(e) => setSmtpForm({ ...smtpForm, username: e.target.value })}
+                    className="google-input mt-1"
+                    placeholder="your-email@gmail.com"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label className="text-sm text-google-text-secondary">Lozinka / App Password</Label>
+                  <Input
+                    type="password"
+                    value={smtpForm.password}
+                    onChange={(e) => setSmtpForm({ ...smtpForm, password: e.target.value })}
+                    className="google-input mt-1"
+                    placeholder="••••••••••••"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-sm text-google-text-secondary">Email pošiljatelja</Label>
+                  <Input
+                    value={smtpForm.from_email}
+                    onChange={(e) => setSmtpForm({ ...smtpForm, from_email: e.target.value })}
+                    className="google-input mt-1"
+                    placeholder="noreply@rtvl.ba"
+                    required
+                  />
+                </div>
+                <div>
+                  <Label className="text-sm text-google-text-secondary">Ime pošiljatelja</Label>
+                  <Input
+                    value={smtpForm.from_name}
+                    onChange={(e) => setSmtpForm({ ...smtpForm, from_name: e.target.value })}
+                    className="google-input mt-1"
+                    placeholder="RTVL Sigurnost"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center gap-4 pt-4">
+                <Button type="submit" className="google-btn-primary">
+                  <Save className="w-4 h-4 mr-2" />
+                  {smtpSettings ? "Ažuriraj postavke" : "Spremi postavke"}
+                </Button>
+                {smtpSettings && (
+                  <span className="text-sm text-google-green flex items-center gap-1">
+                    <CheckCircle2 className="w-4 h-4" />
+                    SMTP konfiguriran
+                  </span>
+                )}
+              </div>
+            </form>
+          </div>
+        )}
+
+        {/* Campaigns Tab */}
+        {activeTab === "campaigns" && (
+          <div className="space-y-6">
+            {/* Create Campaign */}
+            <div className="bg-white border border-google-border rounded-xl p-6">
+              <h2 className="text-lg font-medium text-google-text-primary flex items-center gap-2 mb-6">
+                <Plus className="w-5 h-5" />
+                Nova email kampanja - Uposlenik mjeseca
+              </h2>
+
+              <div className="space-y-4 max-w-2xl">
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-sm text-google-text-secondary">Naziv kampanje</Label>
+                    <Input
+                      value={campaignForm.name}
+                      onChange={(e) => setCampaignForm({ ...campaignForm, name: e.target.value })}
+                      className="google-input mt-1"
+                    />
+                  </div>
+                  <div>
+                    <Label className="text-sm text-google-text-secondary">Mjesec/Godina</Label>
+                    <Input
+                      value={campaignForm.month_year}
+                      onChange={(e) => setCampaignForm({ ...campaignForm, month_year: e.target.value })}
+                      className="google-input mt-1"
+                      placeholder="januar-2026"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <Label className="text-sm text-google-text-secondary">Predmet emaila</Label>
+                  <Input
+                    value={campaignForm.subject}
+                    onChange={(e) => setCampaignForm({ ...campaignForm, subject: e.target.value })}
+                    className="google-input mt-1"
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-sm text-google-text-secondary">Tijelo emaila</Label>
+                  <Textarea
+                    value={campaignForm.body}
+                    onChange={(e) => setCampaignForm({ ...campaignForm, body: e.target.value })}
+                    className="google-input mt-1 min-h-[150px]"
+                    placeholder="Koristi {{ime}} za ime primatelja, {{link}} za tracking link"
+                  />
+                </div>
+
+                <div className="flex items-center gap-4 pt-2">
+                  <Button onClick={handleCreateCampaign} className="google-btn-primary">
+                    <Plus className="w-4 h-4 mr-2" />
+                    Kreiraj kampanju ({attempts.length} primatelja)
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            {/* Campaigns List */}
+            <div className="bg-white border border-google-border rounded-xl overflow-hidden">
+              <div className="p-4 border-b border-google-border">
+                <h3 className="font-medium text-google-text-primary">Kreirane kampanje</h3>
+              </div>
+              <div className="divide-y divide-google-border">
+                {campaigns.map((c) => (
+                  <div key={c.id} className="p-4 hover:bg-gray-50">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h4 className="font-medium text-google-text-primary">{c.name}</h4>
+                        <p className="text-sm text-google-text-secondary">{c.subject}</p>
+                        <div className="flex items-center gap-4 mt-2 text-xs text-google-text-secondary">
+                          <span className="flex items-center gap-1">
+                            <Users className="w-3 h-3" />
+                            {c.total_recipients} primatelja
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <MousePointer className="w-3 h-3" />
+                            {c.total_clicked || 0} klikova
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Calendar className="w-3 h-3" />
+                            {format(new Date(c.created_at), "d.M.yyyy.", { locale: hr })}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className={`px-3 py-1 text-xs font-medium rounded-full ${
+                          c.status === 'sent' ? 'bg-google-green/10 text-google-green' :
+                          c.status === 'sending' ? 'bg-google-yellow/10 text-google-yellow' :
+                          c.status === 'draft' ? 'bg-gray-100 text-google-text-secondary' :
+                          'bg-google-red/10 text-google-red'
+                        }`}>
+                          {c.status === 'sent' ? 'Poslano' : 
+                           c.status === 'sending' ? 'Slanje...' : 
+                           c.status === 'draft' ? 'Nacrt' : c.status}
+                        </span>
+                        {c.status === 'draft' && (
+                          <Button 
+                            onClick={() => handleSendCampaign(c.id)}
+                            className="google-btn-primary text-sm"
+                            size="sm"
+                          >
+                            <Send className="w-3 h-3 mr-1" />
+                            Pošalji (7 dana)
+                          </Button>
+                        )}
+                        <Button 
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setSelectedCampaign(c.id);
+                            loadCampaignRecipients(c.id);
+                          }}
+                        >
+                          <Eye className="w-3 h-3 mr-1" />
+                          Detalji
+                        </Button>
+                      </div>
+                    </div>
+
+                    {/* Campaign Recipients Detail */}
+                    {selectedCampaign === c.id && campaignRecipients.length > 0 && (
+                      <div className="mt-4 pt-4 border-t border-google-border">
+                        <h5 className="text-sm font-medium text-google-text-secondary mb-3">Primatelji i analitika</h5>
+                        <div className="max-h-60 overflow-y-auto">
+                          <table className="w-full text-sm">
+                            <thead className="bg-gray-50">
+                              <tr>
+                                <th className="px-3 py-2 text-left text-xs text-google-text-secondary">Ime</th>
+                                <th className="px-3 py-2 text-left text-xs text-google-text-secondary">Email</th>
+                                <th className="px-3 py-2 text-center text-xs text-google-text-secondary">Poslano</th>
+                                <th className="px-3 py-2 text-center text-xs text-google-text-secondary">Kliknuto</th>
+                                <th className="px-3 py-2 text-right text-xs text-google-text-secondary">Akcija</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-google-border">
+                              {campaignRecipients.map((r) => (
+                                <tr key={r.id}>
+                                  <td className="px-3 py-2">{r.first_name}</td>
+                                  <td className="px-3 py-2 text-google-text-secondary">{r.email}</td>
+                                  <td className="px-3 py-2 text-center">
+                                    {r.sent_at ? (
+                                      <CheckCircle2 className="w-4 h-4 text-google-green inline" />
+                                    ) : (
+                                      <Clock className="w-4 h-4 text-google-text-secondary inline" />
+                                    )}
+                                  </td>
+                                  <td className="px-3 py-2 text-center">
+                                    {r.clicked_at ? (
+                                      <span className="text-google-green font-medium">Da</span>
+                                    ) : (
+                                      <span className="text-google-text-secondary">Ne</span>
+                                    )}
+                                  </td>
+                                  <td className="px-3 py-2 text-right">
+                                    {!r.clicked_at && r.sent_at && (
+                                      <button
+                                        onClick={() => handleSimulateClick(r.id)}
+                                        className="text-xs text-google-blue hover:underline"
+                                      >
+                                        Simuliraj klik
+                                      </button>
+                                    )}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+                {campaigns.length === 0 && (
+                  <div className="p-8 text-center text-google-text-secondary">
+                    <Send className="w-12 h-12 mx-auto mb-3 opacity-30" />
+                    <p>Nema kreiranih kampanja</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Analytics Tab */}
+        {activeTab === "analytics" && (
+          <div className="space-y-6">
+            {/* Voting Results */}
+            <div className="bg-white border border-google-border rounded-xl p-6">
+              <h2 className="text-lg font-medium text-google-text-primary flex items-center gap-2 mb-6">
+                <Award className="w-5 h-5" />
+                Glasovi za uposlenika mjeseca
+              </h2>
+
+              {votes.length > 0 ? (
+                <div className="space-y-4">
+                  {/* Vote Summary */}
+                  <div className="grid md:grid-cols-3 gap-4 mb-6">
+                    {Object.entries(
+                      votes.reduce((acc, v) => {
+                        acc[v.voted_for_name] = (acc[v.voted_for_name] || 0) + 1;
+                        return acc;
+                      }, {} as Record<string, number>)
+                    )
+                      .sort(([, a], [, b]) => b - a)
+                      .slice(0, 3)
+                      .map(([name, count], index) => (
+                        <div
+                          key={name}
+                          className={`p-4 rounded-xl border ${
+                            index === 0
+                              ? "bg-google-yellow/10 border-google-yellow/30"
+                              : "bg-gray-50 border-google-border"
+                          }`}
+                        >
+                          <div className="flex items-center gap-2 mb-2">
+                            {index === 0 && <Award className="w-5 h-5 text-google-yellow" />}
+                            <span className="text-sm text-google-text-secondary">#{index + 1}</span>
+                          </div>
+                          <p className="font-medium text-google-text-primary">{name}</p>
+                          <p className="text-2xl font-bold text-google-blue">{count} glasova</p>
+                        </div>
+                      ))}
+                  </div>
+
+                  {/* All Votes Table */}
+                  <div className="overflow-x-auto">
+                    <table className="w-full">
+                      <thead className="bg-gray-50 border-y border-google-border">
+                        <tr>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">Glasač</th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">Glasao za</th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">Mjesec</th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">Datum</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-google-border">
+                        {votes.map((v) => (
+                          <tr key={v.id} className="hover:bg-gray-50">
+                            <td className="px-4 py-3">
+                              <p className="font-medium text-google-text-primary">{v.voter_name}</p>
+                              <p className="text-xs text-google-text-secondary">{v.voter_email}</p>
+                            </td>
+                            <td className="px-4 py-3">
+                              <span className="px-2 py-1 bg-google-blue/10 text-google-blue rounded-full text-sm">
+                                {v.voted_for_name}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3 text-google-text-secondary">{v.month_year}</td>
+                            <td className="px-4 py-3 text-google-text-secondary">
+                              {format(new Date(v.voted_at), "d.M.yyyy. HH:mm", { locale: hr })}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ) : (
+                <div className="text-center py-8 text-google-text-secondary">
+                  <Award className="w-12 h-12 mx-auto mb-3 opacity-30" />
+                  <p>Još nema zabilježenih glasova</p>
+                  <p className="text-sm mt-1">Glasovi će se pojaviti kada sudionici kliknu na link u email kampanji</p>
+                </div>
+              )}
+            </div>
+
+            {/* Click Analytics */}
+            <div className="bg-white border border-google-border rounded-xl p-6">
+              <h2 className="text-lg font-medium text-google-text-primary flex items-center gap-2 mb-6">
+                <TrendingUp className="w-5 h-5" />
+                Analitika klikova po kampanjama
+              </h2>
+
+              <div className="space-y-4">
+                {campaigns.map((c) => {
+                  const clickRate = c.total_recipients > 0 
+                    ? Math.round((c.total_clicked || 0) / c.total_recipients * 100) 
+                    : 0;
+                  return (
+                    <div key={c.id} className="p-4 border border-google-border rounded-lg">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="font-medium text-google-text-primary">{c.name}</span>
+                        <span className="text-sm text-google-text-secondary">{clickRate}% CTR</span>
+                      </div>
+                      <div className="w-full bg-gray-200 rounded-full h-2">
+                        <div 
+                          className="bg-google-blue h-2 rounded-full transition-all duration-500"
+                          style={{ width: `${clickRate}%` }}
+                        />
+                      </div>
+                      <div className="flex items-center justify-between mt-2 text-xs text-google-text-secondary">
+                        <span>{c.total_clicked || 0} klikova</span>
+                        <span>{c.total_recipients} primatelja</span>
+                      </div>
+                    </div>
+                  );
+                })}
+                {campaigns.length === 0 && (
+                  <div className="text-center py-8 text-google-text-secondary">
+                    <TrendingUp className="w-12 h-12 mx-auto mb-3 opacity-30" />
+                    <p>Nema podataka za prikaz</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
