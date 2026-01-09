@@ -40,12 +40,9 @@ export default function LeaderboardPage() {
   const calculateStats = (data: QuizAttempt[]) => {
     if (data.length === 0) return;
     const totalAttempts = data.length;
-    const averageScore =
-      data.reduce((acc, curr) => acc + curr.percentage, 0) / totalAttempts;
+    const averageScore = data.reduce((acc, curr) => acc + curr.percentage, 0) / totalAttempts;
     const highestScore = Math.max(...data.map((a) => a.percentage));
-    const averageTime =
-      data.reduce((acc, curr) => acc + curr.time_taken_seconds, 0) /
-      totalAttempts;
+    const averageTime = data.reduce((acc, curr) => acc + curr.time_taken_seconds, 0) / totalAttempts;
     setStats({ totalAttempts, averageScore, highestScore, averageTime });
   };
 
@@ -53,10 +50,7 @@ export default function LeaderboardPage() {
     return (
       <div
         className="min-h-[calc(100vh-65px)] flex items-center justify-center"
-        style={{
-          background:
-            "radial-gradient(ellipse at top, #E8F0FE 0%, #FFFFFF 60%)",
-        }}
+        style={{ background: "radial-gradient(ellipse at top, #E8F0FE 0%, #FFFFFF 60%)" }}
       >
         <div className="text-center space-y-4">
           <Loader2 className="w-12 h-12 text-google-blue animate-spin mx-auto" />
@@ -69,9 +63,7 @@ export default function LeaderboardPage() {
   return (
     <div
       className="min-h-[calc(100vh-65px)] py-8"
-      style={{
-        background: "radial-gradient(ellipse at top, #E8F0FE 0%, #FFFFFF 60%)",
-      }}
+      style={{ background: "radial-gradient(ellipse at top, #E8F0FE 0%, #FFFFFF 60%)" }}
     >
       <div className="max-w-4xl mx-auto px-4">
         {/* Header */}
@@ -90,30 +82,10 @@ export default function LeaderboardPage() {
         {/* Stats Grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           {[
-            {
-              icon: Trophy,
-              label: "Ukupno pokušaja",
-              value: stats.totalAttempts.toString(),
-              color: "#4285F4",
-            },
-            {
-              icon: Target,
-              label: "Prosječni rezultat",
-              value: `${stats.averageScore.toFixed(0)}%`,
-              color: "#34A853",
-            },
-            {
-              icon: Award,
-              label: "Najbolji rezultat",
-              value: `${stats.highestScore.toFixed(0)}%`,
-              color: "#FBBC05",
-            },
-            {
-              icon: Clock,
-              label: "Prosječno vrijeme",
-              value: `${Math.floor(stats.averageTime / 60)}m ${Math.floor(stats.averageTime % 60)}s`,
-              color: "#EA4335",
-            },
+            { icon: Trophy, label: "Ukupno pokušaja", value: stats.totalAttempts.toString(), color: "#4285F4" },
+            { icon: Target, label: "Prosječni rezultat", value: `${stats.averageScore.toFixed(0)}%`, color: "#34A853" },
+            { icon: Award, label: "Najbolji rezultat", value: `${stats.highestScore.toFixed(0)}%`, color: "#FBBC05" },
+            { icon: Clock, label: "Prosječno vrijeme", value: `${Math.floor(stats.averageTime / 60)}m ${Math.floor(stats.averageTime % 60)}s`, color: "#EA4335" },
           ].map((stat, i) => (
             <div
               key={i}
@@ -128,9 +100,7 @@ export default function LeaderboardPage() {
               <p className="text-xs text-google-text-secondary uppercase tracking-wide mb-1">
                 {stat.label}
               </p>
-              <p className="text-xl font-medium text-google-text-primary">
-                {stat.value}
-              </p>
+              <p className="text-xl font-medium text-google-text-primary">{stat.value}</p>
             </div>
           ))}
         </div>
@@ -147,7 +117,9 @@ export default function LeaderboardPage() {
                 Budite prvi koji će ostvariti plasman!
               </p>
               <Link href="/quiz">
-                <button className="google-btn-primary">Pokreni test</button>
+                <button className="google-btn-primary">
+                  Pokreni test
+                </button>
               </Link>
             </div>
           ) : (
@@ -202,9 +174,7 @@ export default function LeaderboardPage() {
                             style={{
                               backgroundColor: isTopThree
                                 ? "#FBBC05"
-                                : ["#4285F4", "#34A853", "#EA4335", "#9334E6"][
-                                    index % 4
-                                  ],
+                                : ["#4285F4", "#34A853", "#EA4335", "#9334E6"][index % 4]
                             }}
                           >
                             {attempt.first_name.charAt(0).toUpperCase()}
@@ -221,13 +191,12 @@ export default function LeaderboardPage() {
                       </td>
                       <td className="px-6 py-4 text-right">
                         <span
-                          className={`text-lg font-medium ${
-                            attempt.percentage >= 80
+                          className={`text-lg font-medium ${attempt.percentage >= 80
                               ? "text-google-green"
                               : attempt.percentage >= 50
                                 ? "text-google-blue"
                                 : "text-google-red"
-                          }`}
+                            }`}
                         >
                           {attempt.percentage.toFixed(0)}%
                         </span>
@@ -239,11 +208,7 @@ export default function LeaderboardPage() {
                         {minutes}m {seconds}s
                       </td>
                       <td className="px-6 py-4 text-right text-google-text-secondary text-sm hidden md:table-cell">
-                        {format(
-                          new Date(attempt.completed_at),
-                          "d. MMM yyyy.",
-                          { locale: hr },
-                        )}
+                        {format(new Date(attempt.completed_at), "d. MMM yyyy.", { locale: hr })}
                       </td>
                     </tr>
                   );

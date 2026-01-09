@@ -2,16 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import {
-  Shield,
-  Mail,
-  Lock,
-  AlertTriangle,
-  ArrowRight,
-  CheckCircle2,
-  Target,
-  TrendingUp,
-} from "lucide-react";
+import { Shield, Mail, Lock, AlertTriangle, ArrowRight, CheckCircle2, Target, TrendingUp } from "lucide-react";
 
 export default function Home() {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
@@ -30,25 +21,25 @@ export default function Home() {
     <div
       className="min-h-[calc(100vh-65px)] flex flex-col items-center justify-center px-4 py-16 md:py-24 relative overflow-hidden"
       style={{
-        background: "radial-gradient(ellipse at top, #E8F0FE 0%, #FFFFFF 60%)",
+        background: "radial-gradient(ellipse at top, #E8F0FE 0%, #FFFFFF 60%)"
       }}
     >
       {/* Animated Background Elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div
+        <div 
           className="absolute w-96 h-96 bg-google-blue/5 rounded-full blur-3xl"
           style={{
             left: `${mousePosition.x * 0.02}px`,
             top: `${mousePosition.y * 0.02}px`,
-            transition: "all 0.3s ease-out",
+            transition: "all 0.3s ease-out"
           }}
         />
-        <div
+        <div 
           className="absolute w-96 h-96 bg-google-green/5 rounded-full blur-3xl"
           style={{
             right: `${mousePosition.x * 0.015}px`,
             bottom: `${mousePosition.y * 0.015}px`,
-            transition: "all 0.5s ease-out",
+            transition: "all 0.5s ease-out"
           }}
         />
       </div>
@@ -76,41 +67,28 @@ export default function Home() {
         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-google-blue/10 rounded-full border border-google-blue/20 mb-6">
             <Shield className="w-4 h-4 text-google-blue" />
-            <span className="text-google-blue text-sm font-medium">
-              RTVL Cyber Sigurnost
-            </span>
+            <span className="text-google-blue text-sm font-medium">RTVL Cyber Sigurnost</span>
           </div>
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-google-text-primary leading-tight">
             Možete li prepoznati kada vas neko pokušava{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-google-blue to-blue-600 relative">
               prevariti?
-              <svg
-                className="absolute -bottom-2 left-0 w-full"
-                height="8"
-                viewBox="0 0 300 8"
-                fill="none"
-              >
-                <path
-                  d="M1 4C50 2 100 6 150 4C200 2 250 6 299 4"
-                  stroke="#0B57D0"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                />
+              <svg className="absolute -bottom-2 left-0 w-full" height="8" viewBox="0 0 300 8" fill="none">
+                <path d="M1 4C50 2 100 6 150 4C200 2 250 6 299 4" stroke="#0B57D0" strokeWidth="3" strokeLinecap="round"/>
               </svg>
             </span>
           </h1>
 
           {/* Subtitle */}
           <p className="text-lg md:text-xl text-google-text-secondary max-w-3xl mx-auto leading-relaxed">
-            Phishing je metoda kojom napadači pokušavaju ukrasti vaše osobne
-            podatke predstavljajući se kao legitimne organizacije. Testirajte
-            svoje znanje!
+            Phishing je metoda kojom napadači pokušavaju ukrasti vaše osobne podatke
+            predstavljajući se kao legitimne organizacije. Testirajte svoje znanje!
           </p>
         </div>
 
         {/* Feature Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-16 animate-in fade-in slide-in-from-bottom-5 duration-1000">
-          <div
+          <div 
             className="bg-white/80 backdrop-blur-sm border border-google-border rounded-2xl p-6 shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1"
             onMouseEnter={() => setIsHovering(true)}
             onMouseLeave={() => setIsHovering(false)}
@@ -122,12 +100,11 @@ export default function Home() {
               Realni scenariji
             </h3>
             <p className="text-google-text-secondary text-sm leading-relaxed">
-              Vježbajte na realnim primjerima phishing napada i naučite ih
-              prepoznati
+              Vježbajte na realnim primjerima phishing napada i naučite ih prepoznati
             </p>
           </div>
 
-          <div
+          <div 
             className="bg-white/80 backdrop-blur-sm border border-google-border rounded-2xl p-6 shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1"
             onMouseEnter={() => setIsHovering(true)}
             onMouseLeave={() => setIsHovering(false)}
@@ -139,12 +116,11 @@ export default function Home() {
               Instant povratna informacija
             </h3>
             <p className="text-google-text-secondary text-sm leading-relaxed">
-              Dobijte detaljne objašnjenje nakon svakog pitanja i naučite iz
-              grešaka
+              Dobijte detaljne objašnjenje nakon svakog pitanja i naučite iz grešaka
             </p>
           </div>
 
-          <div
+          <div 
             className="bg-white/80 backdrop-blur-sm border border-google-border rounded-2xl p-6 shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1"
             onMouseEnter={() => setIsHovering(true)}
             onMouseLeave={() => setIsHovering(false)}

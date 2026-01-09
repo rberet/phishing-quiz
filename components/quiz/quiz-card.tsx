@@ -16,16 +16,8 @@ interface QuizCardProps {
 // Generate a color based on the first letter
 const getAvatarColor = (name: string) => {
   const colors = [
-    "#1A73E8",
-    "#EA4335",
-    "#34A853",
-    "#FBBC05",
-    "#9334E6",
-    "#E91E63",
-    "#00BCD4",
-    "#FF5722",
-    "#795548",
-    "#607D8B",
+    "#1A73E8", "#EA4335", "#34A853", "#FBBC05", "#9334E6",
+    "#E91E63", "#00BCD4", "#FF5722", "#795548", "#607D8B"
   ];
   const index = name.charCodeAt(0) % colors.length;
   return colors[index];
@@ -50,19 +42,13 @@ export function QuizCard({
     let body = content;
 
     for (const line of lines) {
-      if (
-        line.toLowerCase().startsWith("od:") ||
-        line.toLowerCase().startsWith("from:")
-      ) {
+      if (line.toLowerCase().startsWith("od:") || line.toLowerCase().startsWith("from:")) {
         const match = line.match(/(?:od|from):\s*(.+?)\s*<?([^>]+@[^>]+)?>?/i);
         if (match) {
           senderName = match[1]?.trim() || "Pošiljatelj";
           senderEmail = match[2]?.trim() || senderName;
         }
-      } else if (
-        line.toLowerCase().startsWith("predmet:") ||
-        line.toLowerCase().startsWith("subject:")
-      ) {
+      } else if (line.toLowerCase().startsWith("predmet:") || line.toLowerCase().startsWith("subject:")) {
         subject = line.replace(/^(predmet|subject):\s*/i, "").trim();
       }
     }
@@ -84,46 +70,22 @@ export function QuizCard({
       {showExplanation && (
         <div className="text-center mb-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
           <div className="inline-flex items-center gap-3 mb-6">
-            <div
-              className={`w-16 h-16 rounded-full flex items-center justify-center ${
-                isCorrect ? "bg-google-green/10" : "bg-google-red/10"
-              }`}
-            >
+            <div className={`w-16 h-16 rounded-full flex items-center justify-center ${
+              isCorrect ? "bg-google-green/10" : "bg-google-red/10"
+            }`}>
               {isCorrect ? (
-                <svg
-                  className="w-8 h-8 text-google-green"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2.5}
-                    d="M5 13l4 4L19 7"
-                  />
+                <svg className="w-8 h-8 text-google-green" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
                 </svg>
               ) : (
-                <svg
-                  className="w-8 h-8 text-google-red"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2.5}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
+                <svg className="w-8 h-8 text-google-red" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               )}
             </div>
           </div>
           <h2 className="text-3xl md:text-4xl font-bold mb-4">
-            <span
-              className={isCorrect ? "text-google-green" : "text-google-red"}
-            >
+            <span className={isCorrect ? "text-google-green" : "text-google-red"}>
               {isCorrect ? "Tačno!" : "Netačno!"}
             </span>{" "}
             <span className="text-google-text-primary">
@@ -145,8 +107,8 @@ export function QuizCard({
             {question.question_text}
           </h2>
           <p className="text-google-text-secondary mb-8 text-base leading-relaxed">
-            Provjerite URL-ove tako da zadržite pokazivač iznad poveznica. Ne
-            brinite, nijedno poveznica neće raditi.
+            Provjerite URL-ove tako da zadržite pokazivač iznad poveznica.
+            Ne brinite, nijedno poveznica neće raditi.
           </p>
 
           {/* Answer Buttons */}
@@ -155,8 +117,8 @@ export function QuizCard({
               onClick={() => onAnswerSelect("phishing")}
               disabled={showExplanation}
               className={`google-btn-primary px-8 py-3.5 text-base transition-all ${
-                selectedAnswer === "phishing"
-                  ? "ring-4 ring-google-blue/30 scale-105"
+                selectedAnswer === "phishing" 
+                  ? "ring-4 ring-google-blue/30 scale-105" 
                   : "hover:scale-105"
               }`}
             >
@@ -166,8 +128,8 @@ export function QuizCard({
               onClick={() => onAnswerSelect("legitimate")}
               disabled={showExplanation}
               className={`google-btn-primary px-8 py-3.5 text-base transition-all ${
-                selectedAnswer === "legitimate"
-                  ? "ring-4 ring-google-blue/30 scale-105"
+                selectedAnswer === "legitimate" 
+                  ? "ring-4 ring-google-blue/30 scale-105" 
                   : "hover:scale-105"
               }`}
             >
@@ -228,7 +190,7 @@ export function QuizCard({
                     </span>
                   ) : (
                     part
-                  ),
+                  )
                 )}
               </p>
             ))}

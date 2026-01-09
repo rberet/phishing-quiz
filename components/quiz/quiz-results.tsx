@@ -25,25 +25,25 @@ export function QuizResults({
       return {
         title: "Izvrsno!",
         subtitle: "Vi ste pravi stručnjak za prepoznavanje phishinga.",
-        color: "text-google-green",
+        color: "text-google-green"
       };
     } else if (percentage >= 70) {
       return {
         title: "Dobro!",
         subtitle: "Imate solidno znanje, ali još ima prostora za napredak.",
-        color: "text-google-blue",
+        color: "text-google-blue"
       };
     } else if (percentage >= 50) {
       return {
         title: "Prosječno",
         subtitle: "Trebali biste naučiti više o prepoznavanju phishing napada.",
-        color: "text-google-yellow",
+        color: "text-google-yellow"
       };
     } else {
       return {
         title: "Potrebno je vježbati",
         subtitle: "Preporučujemo da proučite naše edukativne materijale.",
-        color: "text-google-red",
+        color: "text-google-red"
       };
     }
   };
@@ -54,9 +54,7 @@ export function QuizResults({
     <div className="max-w-2xl mx-auto px-4 text-center">
       {/* Score Display */}
       <div className="mb-8">
-        <h1
-          className={`text-4xl md:text-5xl font-normal mb-4 ${message.color}`}
-        >
+        <h1 className={`text-4xl md:text-5xl font-normal mb-4 ${message.color}`}>
           {message.title}
         </h1>
         <p className="text-google-text-secondary text-lg mb-6">
@@ -83,9 +81,10 @@ export function QuizResults({
           {answers.map((answer, index) => (
             <div
               key={index}
-              className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                answer.isCorrect ? "bg-google-green/10" : "bg-google-red/10"
-              }`}
+              className={`w-10 h-10 rounded-full flex items-center justify-center ${answer.isCorrect
+                  ? "bg-google-green/10"
+                  : "bg-google-red/10"
+                }`}
             >
               {answer.isCorrect ? (
                 <CheckCircle2 className="w-5 h-5 text-google-green" />
@@ -131,10 +130,7 @@ export function QuizResults({
         <p className="text-google-text-secondary mb-4">
           Želite naučiti više o zaštiti od phishinga?
         </p>
-        <Link
-          href="/learn"
-          className="text-google-blue hover:underline font-medium"
-        >
+        <Link href="/learn" className="text-google-blue hover:underline font-medium">
           Baza znanja
         </Link>
       </div>
