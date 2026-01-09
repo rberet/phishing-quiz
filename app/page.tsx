@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Shield, Mail, Lock, AlertTriangle, ArrowRight, CheckCircle2, Target, TrendingUp } from "lucide-react";
+import { Shield, ArrowRight, CheckCircle2, Target, TrendingUp } from "lucide-react";
 
 export default function Home() {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });

@@ -10,7 +10,6 @@ interface QuizCardProps {
   onNext: () => void;
   showExplanation: boolean;
   isCorrect?: boolean;
-  userName: string;
 }
 
 // Generate a color based on the first letter
@@ -30,7 +29,6 @@ export function QuizCard({
   onNext,
   showExplanation,
   isCorrect,
-  userName,
 }: QuizCardProps) {
   // Parse the example content to extract sender info
   // Format expected: "Od: Name <email@example.com>\n\nContent..."

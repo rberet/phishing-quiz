@@ -111,7 +111,7 @@ export default function AdminPage() {
   };
 
   const loadSmtpSettings = async () => {
-    const { data, error } = await supabase
+    const { data } = await supabase
       .from("smtp_settings")
       .select("*")
       .eq("is_active", true)
@@ -130,7 +130,7 @@ export default function AdminPage() {
   };
 
   const loadCampaigns = async () => {
-    const { data, error } = await supabase
+    const { data } = await supabase
       .from("email_campaigns")
       .select("*")
       .order("created_at", { ascending: false });
@@ -138,7 +138,7 @@ export default function AdminPage() {
   };
 
   const loadCampaignRecipients = async (campaignId: string) => {
-    const { data, error } = await supabase
+    const { data } = await supabase
       .from("campaign_recipients")
       .select("*")
       .eq("campaign_id", campaignId);
@@ -146,7 +146,7 @@ export default function AdminPage() {
   };
 
   const loadVotes = async () => {
-    const { data, error } = await supabase
+    const { data } = await supabase
       .from("employee_votes")
       .select("*")
       .order("voted_at", { ascending: false });
