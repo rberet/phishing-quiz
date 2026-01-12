@@ -5,6 +5,9 @@ import globals from "globals";
 
 export default [
   {
+    ignores: [".next/**", "node_modules/**", "out/**", "build/**"],
+  },
+  {
     files: ["**/*.{js,mjs,cjs,ts,jsx,tsx}"],
     languageOptions: {
       parser: tsparser,

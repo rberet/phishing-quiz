@@ -14,6 +14,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Card } from "@/components/ui/card";
+import { validators } from "@/lib/security";
 import {
   Plus,
   Settings,
@@ -50,11 +52,30 @@ export default function AdminPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
+  const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<
     "questions" | "results" | "smtp" | "campaigns" | "analytics"
   >("questions");
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+
+  // Helper function to generate UUID
+  const generateUUID = () => {
+    return (
+      "tracking_" +
+      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx".replace(/[x]/g, function () {
+        return ((Math.random() * 16) | 0).toString(36);
+      })
+    );
+  };
+
+  // Phishing Attempts State
+  const [phishingAttempts, setPhishingAttempts] = useState<any[]>([]);
+  const [searchPhishing, setSearchPhishing] = useState("");
+  const [filterCampaign, setFilterCampaign] = useState<string>("all");
+  const [selectedPhishingAttempts, setSelectedPhishingAttempts] = useState<
+    string[]
+  >([]);
 
   // SMTP Settings State
   const [smtpSettings, setSmtpSettings] = useState<SmtpSettings | null>(null);
@@ -77,9 +98,16 @@ export default function AdminPage() {
   const [campaignForm, setCampaignForm] = useState({
     name: "Uposlenik mjeseca - Januar 2026",
     subject: "RTVL: Glasanje za uposlenika mjeseca",
-    body: "Poštovani {{ime}},\n\nPogledaj kako su kolege glasale za uposlenika mjeseca za mjesec januar.\n\nKliknite na link ispod da odaberete svog favorita:\n{{link}}\n\nSrdačan pozdrav,\nRTVL Tim",
+    body: "Poštovani {{ime}},\n\nPogledaj kako su kolege glasale za uposlenika mjeseca za mjesec januar.\n\nKliknite na link ispod da biste vidjeli analitiku:\n{{link}}\n\nSrdačan pozdrav,\nRTVL Tim",
     month_year: "januar-2026",
   });
+
+  // Manual recipient entry state
+  const [manualRecipients, setManualRecipients] = useState<
+    { first_name: string; email: string }[]
+  >([]);
+  const [newRecipientName, setNewRecipientName] = useState("");
+  const [newRecipientEmail, setNewRecipientEmail] = useState("");
 
   const [formData, setFormData] = useState({
     question_text: "",
@@ -107,7 +135,70 @@ export default function AdminPage() {
       loadSmtpSettings(),
       loadCampaigns(),
       loadVotes(),
+      loadPhishingAttempts(), // Load phishing attempts
     ]);
+  };
+
+  const loadPhishingAttempts = async () => {
+    try {
+      // Simple query without joins
+      const { data, error } = await supabase
+        .from("phishing_attempts")
+        .select("*")
+        .order("submitted_at", { ascending: false });
+
+      if (error) {
+        console.error(
+          "Error loading phishing attempts:",
+          JSON.stringify(error),
+        );
+        setPhishingAttempts([]);
+        return;
+      }
+
+      // If we have data, try to enrich it with campaign and recipient info
+      if (data && data.length > 0) {
+        const enrichedData = await Promise.all(
+          data.map(async (attempt) => {
+            let campaignData = null;
+            let recipientData = null;
+
+            // Get campaign info if campaign_id exists
+            if (attempt.campaign_id) {
+              const { data: campaign } = await supabase
+                .from("email_campaigns")
+                .select("id, name, month_year")
+                .eq("id", attempt.campaign_id)
+                .single();
+              campaignData = campaign;
+            }
+
+            // Get recipient info if recipient_id exists
+            if (attempt.recipient_id) {
+              const { data: recipient } = await supabase
+                .from("campaign_recipients")
+                .select("first_name, email")
+                .eq("id", attempt.recipient_id)
+                .single();
+              recipientData = recipient;
+            }
+
+            return {
+              ...attempt,
+              email_campaigns: campaignData,
+              campaign_recipients: recipientData,
+            };
+          }),
+        );
+
+        setPhishingAttempts(enrichedData);
+      } else {
+        setPhishingAttempts(data || []);
+      }
+    } catch (error) {
+      console.error("Unexpected error loading phishing attempts:", error);
+      setPhishingAttempts([]);
+    }
   };
 
   const loadQuestions = async () => {
@@ -163,6 +254,11 @@ export default function AdminPage() {
     if (data) setCampaignRecipients(data);
   };
 
+  const loadAllCampaignRecipients = async () => {
+    const { data } = await supabase.from("campaign_recipients").select("*");
+    if (data) setCampaignRecipients(data);
+  };
+
   const loadVotes = async () => {
     const { data } = await supabase
       .from("employee_votes")
@@ -173,25 +269,34 @@ export default function AdminPage() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLoading(true);
+    setLoginError("");
 
-    // Authenticate against database
-    const { data, error } = await supabase
-      .from("admin_users")
-      .select("*")
-      .eq("username", username)
-      .eq("password_hash", password)
-      .eq("is_active", true)
-      .single();
+    try {
+      // Authenticate against database
+      const { data, error } = await supabase
+        .from("admin_users")
+        .select("*")
+        .eq("username", username)
+        .eq("password_hash", password)
+        .eq("is_active", true)
+        .single();
 
-    if (data && !error) {
-      setIsLoggedIn(true);
-      sessionStorage.setItem("adminLoggedIn", "true");
-      setLoginError("");
-      loadData();
-      toast.success("Uspješna prijava");
-    } else {
-      setLoginError("Pogrešno korisničko ime ili lozinka");
-      toast.error("Neuspješna prijava");
+      if (data && !error) {
+        setIsLoggedIn(true);
+        sessionStorage.setItem("adminLoggedIn", "true");
+        setLoginError("");
+        loadData();
+        toast.success("Uspješna prijava");
+      } else {
+        setLoginError("Pogrešno korisničko ime ili lozinka");
+        toast.error("Neuspješna prijava");
+      }
+    } catch (error) {
+      setLoginError("Greška pri prijavi");
+      toast.error("Greška pri prijavi");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -332,8 +437,40 @@ export default function AdminPage() {
     }
   };
 
+  // Manual recipient handlers
+  const handleAddManualRecipient = () => {
+    if (!newRecipientName.trim() || !newRecipientEmail.trim()) {
+      toast.error("Molimo unesite ime i email");
+      return;
+    }
+    if (!validators.email(newRecipientEmail)) {
+      toast.error("Molimo unesite valjanu email adresu");
+      return;
+    }
+    setManualRecipients([
+      ...manualRecipients,
+      { first_name: newRecipientName.trim(), email: newRecipientEmail.trim() },
+    ]);
+    setNewRecipientName("");
+    setNewRecipientEmail("");
+    toast.success("Primatelj dodan");
+  };
+
+  const handleRemoveManualRecipient = (index: number) => {
+    setManualRecipients(manualRecipients.filter((_, i) => i !== index));
+  };
+
   // Campaign handlers
   const handleCreateCampaign = async () => {
+    // Use manual recipients if available, otherwise use quiz attempts
+    const recipientSource =
+      manualRecipients.length > 0 ? manualRecipients : attempts;
+
+    if (recipientSource.length === 0) {
+      toast.error("Molimo dodajte barem jednog primatelja");
+      return;
+    }
+
     const { data, error } = await supabase
       .from("email_campaigns")
       .insert([
@@ -344,41 +481,47 @@ export default function AdminPage() {
           campaign_type: "employee_of_month",
           month_year: campaignForm.month_year,
           status: "draft",
-          total_recipients: attempts.length,
+          total_recipients: recipientSource.length,
         },
       ])
       .select()
       .single();
 
     if (!error && data) {
-      // Add all participants as recipients
-      const recipients = attempts.map((a) => ({
+      // Add recipients with generated tracking tokens
+      const recipients = recipientSource.map((r: any) => ({
         campaign_id: data.id,
-        participant_id: a.id,
-        email: a.email,
-        first_name: a.first_name,
+        participant_id: r.id || null,
+        email: r.email,
+        first_name: r.first_name,
+        tracking_token: generateUUID(),
       }));
 
       await supabase.from("campaign_recipients").insert(recipients);
-      toast.success("Kampanja kreirana s " + attempts.length + " primatelja");
+      toast.success(
+        "Kampanja kreirana s " + recipientSource.length + " primatelja",
+      );
+      setManualRecipients([]); // Clear manual recipients after creating campaign
       loadCampaigns();
     } else {
       toast.error("Greška pri kreiranju kampanje");
     }
   };
 
-  const handleSendCampaign = async (campaignId: string) => {
+  const handleSendCampaign = async (
+    campaignId: string,
+    sendImmediately: boolean = false,
+  ) => {
     if (!smtpSettings) {
       toast.error("Molimo konfigurirajte SMTP postavke prije slanja");
       return;
     }
 
-    if (
-      !confirm(
-        "Jeste li sigurni da želite poslati kampanju? Emailovi će se slati u intervalima tijekom 7 dana.",
-      )
-    )
-      return;
+    const confirmationMessage = sendImmediately
+      ? "Jeste li sigurni da želite poslati sve emailove odmah?"
+      : "Jeste li sigurni da želite poslati kampanju? Emailovi će se slati u intervalima tijekom 7 dana.";
+
+    if (!confirm(confirmationMessage)) return;
 
     // Update campaign status
     await supabase
@@ -386,59 +529,305 @@ export default function AdminPage() {
       .update({ status: "sending", sent_at: new Date().toISOString() })
       .eq("id", campaignId);
 
-    // In a real implementation, this would trigger a server-side job
-    // For demo purposes, we'll simulate marking recipients as sent
+    // Fetch recipients for this campaign
     const { data: recipients } = await supabase
       .from("campaign_recipients")
       .select("*")
       .eq("campaign_id", campaignId);
 
-    if (recipients) {
-      // Simulate sending emails over 7 days (in batches)
-      const batchSize = Math.ceil(recipients.length / 7);
+    if (recipients && recipients.length > 0) {
+      try {
+        // Prepare campaign data for email sending
+        const campaign = campaigns.find((c) => c.id === campaignId);
 
-      for (let i = 0; i < recipients.length; i++) {
-        const sendDate = new Date();
-        sendDate.setDate(sendDate.getDate() + Math.floor(i / batchSize));
+        if (campaign) {
+          // Call the API route to send emails via SMTP
+          const response = await fetch("/api/send-email", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              recipients: recipients,
+              subject: campaign.subject,
+              emailBody: campaign.body,
+              smtpConfig: {
+                host: smtpSettings.host,
+                port: smtpSettings.port.toString(),
+                username: smtpSettings.username,
+                password: smtpSettings.password,
+                from_email: smtpSettings.from_email,
+                from_name: smtpSettings.from_name,
+              },
+            }),
+          });
 
-        await supabase
-          .from("campaign_recipients")
-          .update({ sent_at: sendDate.toISOString() })
-          .eq("id", recipients[i].id);
+          const result = await response.json();
+
+          if (response.ok) {
+            // Update all recipients as sent in the database
+            if (sendImmediately) {
+              // Mark all as sent immediately
+              for (let i = 0; i < recipients.length; i++) {
+                await supabase
+                  .from("campaign_recipients")
+                  .update({ sent_at: new Date().toISOString() })
+                  .eq("id", recipients[i].id);
+              }
+            } else {
+              // Schedule sends over 7 days (in batches)
+              const batchSize = Math.ceil(recipients.length / 7);
+              for (let i = 0; i < recipients.length; i++) {
+                const sendDate = new Date();
+                sendDate.setDate(
+                  sendDate.getDate() + Math.floor(i / batchSize),
+                );
+
+                await supabase
+                  .from("campaign_recipients")
+                  .update({ sent_at: sendDate.toISOString() })
+                  .eq("id", recipients[i].id);
+              }
+            }
+
+            toast.success(result.message || "Emailovi uspješno poslani!");
+          } else {
+            toast.error(
+              `Greška pri slanju emailova: ${result.error || "Nepoznata greška"}`,
+            );
+          }
+        }
+      } catch (error) {
+        console.error("Error sending emails:", error);
+        toast.error("Dogodila se greška prilikom slanja emailova");
       }
     }
 
+    // Finalize campaign status
     await supabase
       .from("email_campaigns")
       .update({ status: "sent" })
       .eq("id", campaignId);
 
-    toast.success("Kampanja pokrenuta! Emailovi se šalju tijekom 7 dana.");
+    const successMessage = sendImmediately
+      ? "Svi emailovi poslani odmah!"
+      : "Kampanja pokrenuta! Emailovi se šalju tijekom 7 dana.";
+
+    toast.success(successMessage);
     loadCampaigns();
   };
 
   const handleSimulateClick = async (recipientId: string) => {
+    // First check if this recipient has already been clicked
+    const recipient = campaignRecipients.find((r) => r.id === recipientId);
+    if (!recipient) return;
+
+    // Check if already clicked to avoid double counting
+    if (recipient.clicked_at) {
+      toast.info("Primatelj je već kliknuo");
+      return;
+    }
+
     await supabase
       .from("campaign_recipients")
       .update({ clicked_at: new Date().toISOString() })
       .eq("id", recipientId);
 
-    // Update campaign click count
-    const recipient = campaignRecipients.find((r) => r.id === recipientId);
-    if (recipient) {
-      const campaign = campaigns.find((c) => c.id === recipient.campaign_id);
-      if (campaign) {
-        await supabase
-          .from("email_campaigns")
-          .update({ total_clicked: (campaign.total_clicked || 0) + 1 })
-          .eq("id", campaign.id);
-      }
+    // Update campaign click count only if this recipient wasn't already clicked
+    const campaign = campaigns.find((c) => c.id === recipient.campaign_id);
+    if (campaign) {
+      await supabase
+        .from("email_campaigns")
+        .update({ total_clicked: (campaign.total_clicked || 0) + 1 })
+        .eq("id", campaign.id);
     }
 
     toast.success("Klik zabilježen");
-    if (selectedCampaign) loadCampaignRecipients(selectedCampaign);
-    loadCampaigns();
+    // Refresh the data to show the updated click status
+    if (selectedCampaign) {
+      await loadCampaignRecipients(selectedCampaign);
+    }
+    await loadCampaigns();
+    await loadData(); // Reload all data to ensure the participant analytics table is updated
   };
+
+  const handleDeleteRecipient = async (recipientId: string) => {
+    if (!confirm("Jeste li sigurni da želite obrisati ovog primatelja?"))
+      return;
+    const { error } = await supabase
+      .from("campaign_recipients")
+      .delete()
+      .eq("id", recipientId);
+
+    if (!error) {
+      toast.success("Primatelj obrisan");
+      loadCampaignRecipients(selectedCampaign!);
+    } else {
+      toast.error("Greška pri brisanju primatelja");
+    }
+  };
+
+  const handleDeleteCampaign = async (campaignId: string) => {
+    if (
+      !confirm(
+        "Jeste li sigurni da želite obrisati ovu kampanju i sve njezine primatelje?",
+      )
+    )
+      return;
+    // First delete all recipients associated with this campaign
+    const { error: recipientError } = await supabase
+      .from("campaign_recipients")
+      .delete()
+      .eq("campaign_id", campaignId);
+
+    if (recipientError) {
+      toast.error("Greška pri brisanju primatelja kampanje");
+      return;
+    }
+
+    // Then delete the campaign itself
+    const { error: campaignError } = await supabase
+      .from("email_campaigns")
+      .delete()
+      .eq("id", campaignId);
+
+    if (!campaignError) {
+      toast.success("Kampanja i svi njezini primatelji obrisani");
+      loadCampaigns();
+      loadAllCampaignRecipients();
+      loadPhishingAttempts();
+    } else {
+      toast.error("Greška pri brisanju kampanje");
+    }
+  };
+
+  // Phishing attempts management functions
+  const handleDeletePhishingAttempt = async (attemptId: string) => {
+    if (!confirm("Jeste li sigurni da želite obrisati ovaj phishing pokušaj?"))
+      return;
+
+    const { error } = await supabase
+      .from("phishing_attempts")
+      .delete()
+      .eq("id", attemptId);
+
+    if (!error) {
+      toast.success("Phishing pokušaj obrisan");
+      loadPhishingAttempts();
+    } else {
+      toast.error("Greška pri brisanju phishing pokušaja");
+    }
+  };
+
+  const handleBulkDeletePhishingAttempts = async () => {
+    if (selectedPhishingAttempts.length === 0) {
+      toast.error("Molimo odaberite pokušaje za brisanje");
+      return;
+    }
+
+    if (
+      !confirm(
+        `Jeste li sigurni da želite obrisati ${selectedPhishingAttempts.length} phishing pokušaja?`,
+      )
+    )
+      return;
+
+    try {
+      const { error } = await supabase
+        .from("phishing_attempts")
+        .delete()
+        .in("id", selectedPhishingAttempts);
+
+      if (!error) {
+        toast.success(
+          `Obrisano ${selectedPhishingAttempts.length} phishing pokušaja`,
+        );
+        setSelectedPhishingAttempts([]);
+        loadPhishingAttempts();
+      } else {
+        toast.error("Greška pri brisanju phishing pokušaja");
+      }
+    } catch (error) {
+      toast.error("Greška pri brisanju phishing pokušaja");
+    }
+  };
+
+  const handleSelectAllPhishingAttempts = () => {
+    if (selectedPhishingAttempts.length === filteredPhishingAttempts.length) {
+      setSelectedPhishingAttempts([]);
+    } else {
+      setSelectedPhishingAttempts(
+        filteredPhishingAttempts.map((attempt: any) => attempt.id),
+      );
+    }
+  };
+
+  const handleTogglePhishingAttemptSelection = (attemptId: string) => {
+    setSelectedPhishingAttempts((prev) =>
+      prev.includes(attemptId)
+        ? prev.filter((id) => id !== attemptId)
+        : [...prev, attemptId],
+    );
+  };
+
+  const handleExportPhishingAttempts = () => {
+    try {
+      const csvContent = [
+        [
+          "Email",
+          "Maskirana lozinka",
+          "Datum pokušaja",
+          "Kampanja",
+          "Ime primatelja",
+        ].join(","),
+        ...filteredPhishingAttempts.map((attempt: any) =>
+          [
+            attempt.email,
+            attempt.password,
+            attempt.submitted_at
+              ? new Date(attempt.submitted_at).toLocaleString("hr-HR")
+              : "",
+            attempt.email_campaigns?.name || "Nepoznata",
+            attempt.campaign_recipients?.first_name || "Nepoznato",
+          ].join(","),
+        ),
+      ].join("\n");
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      link.setAttribute("href", url);
+      link.setAttribute(
+        "download",
+        `phishing_attempts_${new Date().toISOString().split("T")[0]}.csv`,
+      );
+      link.style.visibility = "hidden";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      toast.success("Podaci izvezeni u CSV formatu");
+    } catch (error) {
+      console.error("Export error:", error);
+      toast.error("Greška pri izvozu podataka");
+    }
+  };
+
+  // Filter phishing attempts based on search and campaign filter
+  const filteredPhishingAttempts = phishingAttempts.filter((attempt: any) => {
+    const matchesSearch =
+      !searchPhishing ||
+      attempt.email.toLowerCase().includes(searchPhishing.toLowerCase()) ||
+      (attempt.campaign_recipients?.first_name || "")
+        .toLowerCase()
+        .includes(searchPhishing.toLowerCase());
+
+    const matchesCampaign =
+      filterCampaign === "all" ||
+      attempt.email_campaigns?.id === filterCampaign;
+
+    return matchesSearch && matchesCampaign;
+  });
 
   // Calculate analytics
   const getAnalytics = () => {
@@ -457,6 +846,7 @@ export default function AdminPage() {
       0,
     );
     const totalVotes = votes.length;
+    const totalPhishingAttempts = phishingAttempts.length;
 
     return {
       totalParticipants,
@@ -465,6 +855,7 @@ export default function AdminPage() {
       totalCampaigns,
       totalClicks,
       totalVotes,
+      totalPhishingAttempts,
     };
   };
 
@@ -486,52 +877,75 @@ export default function AdminPage() {
               <div className="w-16 h-16 rounded-full bg-google-blue/10 flex items-center justify-center mx-auto mb-4">
                 <Lock className="w-8 h-8 text-google-blue" />
               </div>
-              <h1 className="text-2xl font-normal text-google-text-primary">
-                Administratorski pristup
+              <h1 className="text-2xl font-bold text-google-text-primary">
+                Admin Prijava
               </h1>
               <p className="text-google-text-secondary mt-2">
-                Unesite podatke za prijavu
+                Molimo prijavite se za pristup administracijskom panelu
               </p>
             </div>
+          </div>
 
+          <Card className="p-8">
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
-                <Label className="text-sm text-google-text-secondary">
+                <Label
+                  htmlFor="username"
+                  className="text-sm text-google-text-secondary"
+                >
                   Korisničko ime
                 </Label>
                 <Input
+                  id="username"
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   className="google-input mt-1"
+                  placeholder="Unesite korisničko ime"
                   required
                 />
               </div>
+
               <div>
-                <Label className="text-sm text-google-text-secondary">
+                <Label
+                  htmlFor="password"
+                  className="text-sm text-google-text-secondary"
+                >
                   Lozinka
                 </Label>
                 <Input
+                  id="password"
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="google-input mt-1"
+                  placeholder="Unesite lozinku"
                   required
                 />
               </div>
 
               {loginError && (
-                <div className="p-3 rounded-lg bg-google-red/10 border border-google-red/20 text-google-red text-sm flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4" />
-                  {loginError}
+                <div className="p-3 bg-google-red/10 border border-google-red/20 rounded-lg">
+                  <p className="text-sm text-google-red">{loginError}</p>
                 </div>
               )}
 
-              <Button type="submit" className="w-full google-btn-primary">
-                Prijavite se
+              <Button
+                type="submit"
+                className="w-full bg-google-blue hover:bg-google-blue/90 text-white"
+                disabled={loading}
+              >
+                {loading ? (
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    Prijava...
+                  </div>
+                ) : (
+                  "Prijavi se"
+                )}
               </Button>
             </form>
-          </div>
+          </Card>
         </div>
       </div>
     );
@@ -571,7 +985,7 @@ export default function AdminPage() {
         </div>
 
         {/* Stats Overview */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-4 mb-6">
           <div className="bg-white border border-google-border rounded-xl p-4">
             <div className="flex items-center gap-2 text-google-text-secondary mb-1">
               <Users className="w-4 h-4" />
@@ -624,6 +1038,15 @@ export default function AdminPage() {
             </div>
             <p className="text-2xl font-medium text-google-yellow">
               {analytics.totalVotes}
+            </p>
+          </div>
+          <div className="bg-white border border-google-border rounded-xl p-4">
+            <div className="flex items-center gap-2 text-google-text-secondary mb-1">
+              <AlertCircle className="w-4 h-4" />
+              <span className="text-xs">Phishing pokušaji</span>
+            </div>
+            <p className="text-2xl font-medium text-google-red">
+              {analytics.totalPhishingAttempts}
             </p>
           </div>
         </div>
@@ -1173,13 +1596,80 @@ export default function AdminPage() {
                   />
                 </div>
 
+                {/* Manual Recipient Entry */}
+                <div className="border border-google-border rounded-lg p-4 bg-gray-50">
+                  <h4 className="text-sm font-medium text-google-text-primary mb-3">
+                    Ručni unos primatelja
+                  </h4>
+                  <div className="flex gap-2 mb-3">
+                    <Input
+                      value={newRecipientName}
+                      onChange={(e) => setNewRecipientName(e.target.value)}
+                      placeholder="Ime i prezime"
+                      className="google-input flex-1"
+                    />
+                    <Input
+                      value={newRecipientEmail}
+                      onChange={(e) => setNewRecipientEmail(e.target.value)}
+                      placeholder="email@primjer.com"
+                      className="google-input flex-1"
+                      type="email"
+                    />
+                    <Button
+                      onClick={handleAddManualRecipient}
+                      className="google-btn-primary"
+                      type="button"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </Button>
+                  </div>
+
+                  {manualRecipients.length > 0 && (
+                    <div className="space-y-2 max-h-40 overflow-y-auto">
+                      {manualRecipients.map((recipient, index) => (
+                        <div
+                          key={index}
+                          className="flex items-center justify-between bg-white p-2 rounded border border-google-border"
+                        >
+                          <div className="flex-1">
+                            <span className="font-medium text-sm">
+                              {recipient.first_name}
+                            </span>
+                            <span className="text-google-text-secondary text-sm ml-2">
+                              {recipient.email}
+                            </span>
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleRemoveManualRecipient(index)}
+                            className="text-google-red hover:bg-google-red/10"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <p className="text-xs text-google-text-secondary mt-2">
+                    {manualRecipients.length > 0
+                      ? `${manualRecipients.length} ručno dodanih primatelja`
+                      : "Ili će se koristiti sudionici kviza ako nema ručno dodanih primatelja"}
+                  </p>
+                </div>
+
                 <div className="flex items-center gap-4 pt-2">
                   <Button
                     onClick={handleCreateCampaign}
                     className="google-btn-primary"
                   >
                     <Plus className="w-4 h-4 mr-2" />
-                    Kreiraj kampanju ({attempts.length} primatelja)
+                    Kreiraj kampanju (
+                    {manualRecipients.length > 0
+                      ? manualRecipients.length
+                      : attempts.length}{" "}
+                    primatelja)
                   </Button>
                 </div>
               </div>
@@ -1241,14 +1731,24 @@ export default function AdminPage() {
                                 : c.status}
                         </span>
                         {c.status === "draft" && (
-                          <Button
-                            onClick={() => handleSendCampaign(c.id)}
-                            className="google-btn-primary text-sm"
-                            size="sm"
-                          >
-                            <Send className="w-3 h-3 mr-1" />
-                            Pošalji (7 dana)
-                          </Button>
+                          <>
+                            <Button
+                              onClick={() => handleSendCampaign(c.id, true)}
+                              className="google-btn-primary text-sm bg-red-500 hover:bg-red-600"
+                              size="sm"
+                            >
+                              <Send className="w-3 h-3 mr-1" />
+                              Pošalji odmah
+                            </Button>
+                            <Button
+                              onClick={() => handleSendCampaign(c.id, false)}
+                              className="google-btn-primary text-sm"
+                              size="sm"
+                            >
+                              <Send className="w-3 h-3 mr-1" />
+                              Pošalji (7 dana)
+                            </Button>
+                          </>
                         )}
                         <Button
                           variant="outline"
@@ -1260,6 +1760,15 @@ export default function AdminPage() {
                         >
                           <Eye className="w-3 h-3 mr-1" />
                           Detalji
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleDeleteCampaign(c.id)}
+                          className="text-google-red border-google-red/30 hover:bg-google-red/5"
+                        >
+                          <Trash2 className="w-3 h-3 mr-1" />
+                          Obriši
                         </Button>
                       </div>
                     </div>
@@ -1330,6 +1839,15 @@ export default function AdminPage() {
                                           Simuliraj klik
                                         </button>
                                       )}
+                                      <button
+                                        onClick={() =>
+                                          handleDeleteRecipient(r.id)
+                                        }
+                                        className="text-xs text-google-red hover:underline ml-3"
+                                      >
+                                        <Trash2 className="w-3 h-3 inline mr-1" />
+                                        Ukloni
+                                      </button>
                                     </td>
                                   </tr>
                                 ))}
@@ -1354,6 +1872,391 @@ export default function AdminPage() {
         {/* Analytics Tab */}
         {activeTab === "analytics" && (
           <div className="space-y-6">
+            {/* Phishing Attempts Section */}
+            <div className="bg-white border border-google-border rounded-xl p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-lg font-medium text-google-text-primary flex items-center gap-2">
+                  <AlertCircle className="w-5 h-5" />
+                  Pokušaji prijave (Phishing pokušaji)
+                  <span className="ml-2 px-2 py-1 text-xs font-medium bg-google-red/10 text-google-red rounded-full">
+                    {phishingAttempts.length}
+                  </span>
+                </h2>
+                {phishingAttempts.length > 0 && (
+                  <button
+                    onClick={handleExportPhishingAttempts}
+                    className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-google-blue bg-google-blue/10 hover:bg-google-blue/20 rounded-lg transition-colors"
+                  >
+                    <svg
+                      className="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                      />
+                    </svg>
+                    Izvezi CSV
+                  </button>
+                )}
+              </div>
+
+              {/* Statistics Cards */}
+              {phishingAttempts.length > 0 && (
+                <div className="grid md:grid-cols-4 gap-4 mb-6">
+                  <div className="bg-google-blue/5 border border-google-blue/20 rounded-lg p-4">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-google-blue/10 rounded-lg">
+                        <Users className="w-5 h-5 text-google-blue" />
+                      </div>
+                      <div>
+                        <p className="text-sm text-google-text-secondary">
+                          Ukupno pokušaja
+                        </p>
+                        <p className="text-xl font-bold text-google-text-primary">
+                          {phishingAttempts.length}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="bg-google-green/5 border border-google-green/20 rounded-lg p-4">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-google-green/10 rounded-lg">
+                        <Mail className="w-5 h-5 text-google-green" />
+                      </div>
+                      <div>
+                        <p className="text-sm text-google-text-secondary">
+                          Jedinstveni emailovi
+                        </p>
+                        <p className="text-xl font-bold text-google-text-primary">
+                          {new Set(phishingAttempts.map((a) => a.email)).size}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="bg-google-yellow/5 border border-google-yellow/20 rounded-lg p-4">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-google-yellow/10 rounded-lg">
+                        <Calendar className="w-5 h-5 text-google-yellow" />
+                      </div>
+                      <div>
+                        <p className="text-sm text-google-text-secondary">
+                          Posljednji pokušaj
+                        </p>
+                        <p className="text-sm font-bold text-google-text-primary">
+                          {phishingAttempts[0]?.submitted_at
+                            ? format(
+                                new Date(phishingAttempts[0].submitted_at),
+                                "d.M.yyyy",
+                                { locale: hr },
+                              )
+                            : "Nema"}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="bg-google-red/5 border border-google-red/20 rounded-lg p-4">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-google-red/10 rounded-lg">
+                        <TrendingUp className="w-5 h-5 text-google-red" />
+                      </div>
+                      <div>
+                        <p className="text-sm text-google-text-secondary">
+                          Uspješnost
+                        </p>
+                        <p className="text-xl font-bold text-google-text-primary">
+                          {campaignRecipients.length > 0
+                            ? Math.round(
+                                (phishingAttempts.length /
+                                  campaignRecipients.filter((r) => r.clicked_at)
+                                    .length) *
+                                  100,
+                              ) || 0
+                            : 0}
+                          %
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Search and Filter */}
+              {phishingAttempts.length > 0 && (
+                <div className="flex flex-col md:flex-row gap-4 mb-6">
+                  <div className="flex-1">
+                    <input
+                      type="text"
+                      placeholder="Pretraži po emailu ili imenu..."
+                      value={searchPhishing}
+                      onChange={(e) => setSearchPhishing(e.target.value)}
+                      className="w-full px-4 py-2 border border-google-border rounded-lg focus:outline-none focus:ring-2 focus:ring-google-blue focus:border-transparent"
+                    />
+                  </div>
+                  <select
+                    value={filterCampaign}
+                    onChange={(e) => setFilterCampaign(e.target.value)}
+                    className="px-4 py-2 border border-google-border rounded-lg focus:outline-none focus:ring-2 focus:ring-google-blue focus:border-transparent"
+                  >
+                    <option value="all">Sve kampanje</option>
+                    {campaigns.map((campaign) => (
+                      <option key={campaign.id} value={campaign.id}>
+                        {campaign.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              {/* Bulk Operations */}
+              {phishingAttempts.length > 0 && (
+                <div className="flex items-center justify-between mb-4 p-3 bg-gray-50 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="checkbox"
+                      checked={
+                        selectedPhishingAttempts.length ===
+                          filteredPhishingAttempts.length &&
+                        filteredPhishingAttempts.length > 0
+                      }
+                      onChange={handleSelectAllPhishingAttempts}
+                      className="w-4 h-4 text-google-blue border-gray-300 rounded focus:ring-google-blue"
+                    />
+                    <span className="text-sm text-google-text-secondary">
+                      {selectedPhishingAttempts.length > 0
+                        ? `Odabrano ${selectedPhishingAttempts.length} od ${filteredPhishingAttempts.length}`
+                        : `Odaberite stavke (${filteredPhishingAttempts.length} ukupno)`}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {selectedPhishingAttempts.length > 0 && (
+                      <>
+                        <button
+                          onClick={handleBulkDeletePhishingAttempts}
+                          className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-google-red bg-google-red/10 hover:bg-google-red/20 rounded-lg transition-colors"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                          Obriši odabrane ({selectedPhishingAttempts.length})
+                        </button>
+                        <button
+                          onClick={() => setSelectedPhishingAttempts([])}
+                          className="px-3 py-1.5 text-sm font-medium text-google-text-secondary hover:bg-gray-200 rounded-lg transition-colors"
+                        >
+                          Poništi odabir
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {filteredPhishingAttempts.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead className="bg-gray-50 border-y border-google-border">
+                      <tr>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase w-12">
+                          <input
+                            type="checkbox"
+                            checked={
+                              selectedPhishingAttempts.length ===
+                                filteredPhishingAttempts.length &&
+                              filteredPhishingAttempts.length > 0
+                            }
+                            onChange={handleSelectAllPhishingAttempts}
+                            className="w-4 h-4 text-google-blue border-gray-300 rounded focus:ring-google-blue"
+                          />
+                        </th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
+                          Email
+                        </th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
+                          Ime
+                        </th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
+                          Maskirana lozinka
+                        </th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
+                          Kampanja
+                        </th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
+                          Datum pokušaja
+                        </th>
+                        <th className="px-4 py-3 text-right text-xs font-medium text-google-text-secondary uppercase">
+                          Akcije
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-google-border">
+                      {filteredPhishingAttempts.map((attempt: any) => (
+                        <tr
+                          key={attempt.id}
+                          className={
+                            selectedPhishingAttempts.includes(attempt.id)
+                              ? "bg-google-blue/5"
+                              : "hover:bg-gray-50"
+                          }
+                        >
+                          <td className="px-4 py-3">
+                            <input
+                              type="checkbox"
+                              checked={selectedPhishingAttempts.includes(
+                                attempt.id,
+                              )}
+                              onChange={() =>
+                                handleTogglePhishingAttemptSelection(attempt.id)
+                              }
+                              className="w-4 h-4 text-google-blue border-gray-300 rounded focus:ring-google-blue"
+                            />
+                          </td>
+                          <td className="px-4 py-3">
+                            <p className="font-medium text-google-text-primary">
+                              {attempt.email}
+                            </p>
+                          </td>
+                          <td className="px-4 py-3">
+                            <p className="text-sm text-google-text-secondary">
+                              {attempt.campaign_recipients?.first_name ||
+                                "Nepoznato"}
+                            </p>
+                          </td>
+                          <td className="px-4 py-3">
+                            <p className="text-sm text-google-red font-mono bg-red-50 px-2 py-1 rounded">
+                              {attempt.password}
+                            </p>
+                          </td>
+                          <td className="px-4 py-3">
+                            <span className="px-2 py-1 text-xs font-medium bg-google-blue/10 text-google-blue rounded-full">
+                              {attempt.email_campaigns?.name || "Nepoznata"}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 text-google-text-secondary">
+                            {attempt.submitted_at
+                              ? format(
+                                  new Date(attempt.submitted_at),
+                                  "d.M.yyyy. HH:mm",
+                                  { locale: hr },
+                                )
+                              : "-"}
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            <button
+                              onClick={() =>
+                                handleDeletePhishingAttempt(attempt.id)
+                              }
+                              className="p-2 text-google-red hover:bg-google-red/10 rounded-lg"
+                              title="Obriši pokušaj"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  {filteredPhishingAttempts.length !==
+                    phishingAttempts.length && (
+                    <div className="mt-4 text-center text-sm text-google-text-secondary">
+                      Prikazano {filteredPhishingAttempts.length} od{" "}
+                      {phishingAttempts.length} pokušaja
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="text-center py-8 text-google-text-secondary">
+                  <AlertCircle className="w-12 h-12 mx-auto mb-3 opacity-30" />
+                  <p>
+                    {phishingAttempts.length === 0
+                      ? "Nema zabilježenih phishing pokušaja"
+                      : "Nema rezultata koji odgovaraju pretrazi"}
+                  </p>
+                  <p className="text-sm mt-1">
+                    {phishingAttempts.length === 0
+                      ? "Kada korisnici unose svoje podatke na phishing stranici, pojavit će se ovdje."
+                      : "Pokušajte promijeniti filtere ili pretragu"}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Participant Analytics Section */}
+            <div className="bg-white border border-google-border rounded-xl p-6">
+              <h2 className="text-lg font-medium text-google-text-primary flex items-center gap-2 mb-6">
+                <TrendingUp className="w-5 h-5" />
+                Analitika sudionika
+              </h2>
+
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-gray-50 border-y border-google-border">
+                    <tr>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
+                        Ime sudionika
+                      </th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
+                        Email adresa
+                      </th>
+                      <th className="px-4 py-3 text-center text-xs font-medium text-google-text-secondary uppercase">
+                        Kliknuo
+                      </th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
+                        Vrijeme klika
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-google-border">
+                    {attempts.map((attempt) => {
+                      // Find if this participant has clicked on any campaign
+                      const clickedRecipient = campaignRecipients.find(
+                        (recipient) =>
+                          recipient.participant_id === attempt.id &&
+                          recipient.clicked_at,
+                      );
+
+                      return (
+                        <tr key={attempt.id} className="hover:bg-gray-50">
+                          <td className="px-4 py-3">
+                            <p className="font-medium text-google-text-primary">
+                              {attempt.first_name}
+                            </p>
+                          </td>
+                          <td className="px-4 py-3">
+                            <p className="text-sm text-google-text-secondary">
+                              {attempt.email}
+                            </p>
+                          </td>
+                          <td className="px-4 py-3 text-center">
+                            {clickedRecipient ? (
+                              <span className="text-google-green font-medium">
+                                Da
+                              </span>
+                            ) : (
+                              <span className="text-google-text-secondary">
+                                Ne
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3 text-google-text-secondary">
+                            {clickedRecipient
+                              ? format(
+                                  new Date(clickedRecipient.clicked_at!),
+                                  "d.M.yyyy. HH:mm",
+                                  { locale: hr },
+                                )
+                              : "-"}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
             {/* Voting Results */}
             <div className="bg-white border border-google-border rounded-xl p-6">
               <h2 className="text-lg font-medium text-google-text-primary flex items-center gap-2 mb-6">
