@@ -151,11 +151,7 @@ export default function QuizPage() {
               Unesite ime i e-mail.
             </h1>
             <p className="text-google-text-secondary leading-relaxed">
-              Unesite ime i e-mail — nije potrebno da budu stvarni — kako bi
-              test bio realističniji. Ovi podaci neće napustiti vaš uređaj.{" "}
-              <button className="text-google-blue hover:underline font-medium">
-                Više
-              </button>
+              Unesite ime i e-mail — Ovi podaci neće napustiti vaš uređaj.{" "}
             </p>
           </div>
 

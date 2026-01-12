@@ -321,7 +321,7 @@ export default function VotePage() {
 
           <div className="mb-8">
             <h2 className="text-xl font-semibold mb-4">
-              Tko je dobio najviše glasova?
+              Ko je dobio najviše glasova?
             </h2>
 
             <div className="space-y-3 blur-sm select-none pointer-events-none">
