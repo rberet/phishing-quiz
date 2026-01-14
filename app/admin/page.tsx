@@ -41,7 +41,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
-import { hr } from "date-fns/locale";
+import { srLatn } from "date-fns/locale";
 
 // Admin credentials are stored in database (admin_users table)
 
@@ -96,9 +96,9 @@ export default function AdminPage() {
   const [votes, setVotes] = useState<EmployeeVote[]>([]);
   const [selectedCampaign, setSelectedCampaign] = useState<string | null>(null);
   const [campaignForm, setCampaignForm] = useState({
-    name: "Uposlenik mjeseca - Januar 2026",
-    subject: "RTVL: Glasanje za uposlenika mjeseca",
-    body: "Poštovani {{ime}},\n\nPogledaj kako su kolege glasale za uposlenika mjeseca za mjesec januar.\n\nKliknite na link ispod da biste vidjeli analitiku:\n{{link}}\n\nSrdačan pozdrav,\nRTVL Tim",
+    name: "Zaposlenik mjeseca - Januar 2026",
+    subject: "RTVL: Glasanje za zaposlenika mjeseca",
+    body: "Poštovani {{ime}},\n\nPogledaj kako su kolege glasale za zaposlenika mjeseca za mjesec januar.\n\nKliknite na link ispod da biste vidjeli analitiku:\n{{link}}\n\nSrdačan pozdrav,\nRTVL Tim",
     month_year: "januar-2026",
   });
 
@@ -376,7 +376,7 @@ export default function AdminPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Jeste li sigurni da želite obrisati ovo pitanje?")) return;
+    if (!confirm("Da li ste sigurni da želite obrisati ovo pitanje?")) return;
     const { error } = await supabase
       .from("quiz_questions")
       .delete()
@@ -391,7 +391,7 @@ export default function AdminPage() {
   };
 
   const handleDeleteAttempt = async (id: string) => {
-    if (!confirm("Jeste li sigurni?")) return;
+    if (!confirm("Da li ste sigurni?")) return;
     const { error } = await supabase
       .from("quiz_attempts")
       .delete()
@@ -440,11 +440,11 @@ export default function AdminPage() {
   // Manual recipient handlers
   const handleAddManualRecipient = () => {
     if (!newRecipientName.trim() || !newRecipientEmail.trim()) {
-      toast.error("Molimo unesite ime i email");
+      toast.error("Molimo unesite ime i e-mail");
       return;
     }
     if (!validators.email(newRecipientEmail)) {
-      toast.error("Molimo unesite valjanu email adresu");
+      toast.error("Molimo unesite ispravnu e-mail adresu");
       return;
     }
     setManualRecipients([
@@ -453,7 +453,7 @@ export default function AdminPage() {
     ]);
     setNewRecipientName("");
     setNewRecipientEmail("");
-    toast.success("Primatelj dodan");
+    toast.success("Primalac je dodat");
   };
 
   const handleRemoveManualRecipient = (index: number) => {
@@ -467,7 +467,7 @@ export default function AdminPage() {
       manualRecipients.length > 0 ? manualRecipients : attempts;
 
     if (recipientSource.length === 0) {
-      toast.error("Molimo dodajte barem jednog primatelja");
+      toast.error("Molimo dodajte bar jednog primaoca");
       return;
     }
 
@@ -499,7 +499,7 @@ export default function AdminPage() {
 
       await supabase.from("campaign_recipients").insert(recipients);
       toast.success(
-        "Kampanja kreirana s " + recipientSource.length + " primatelja",
+        "Kampanja je kreirana sa " + recipientSource.length + " primalaca",
       );
       setManualRecipients([]); // Clear manual recipients after creating campaign
       loadCampaigns();
@@ -518,8 +518,8 @@ export default function AdminPage() {
     }
 
     const confirmationMessage = sendImmediately
-      ? "Jeste li sigurni da želite poslati sve emailove odmah?"
-      : "Jeste li sigurni da želite poslati kampanju? Emailovi će se slati u intervalima tijekom 7 dana.";
+      ? "Da li ste sigurni da želite poslati sve e-mailove odmah?"
+      : "Da li ste sigurni da želite poslati kampanju? E-mailovi će se slati u intervalima tokom 7 dana.";
 
     if (!confirm(confirmationMessage)) return;
 
@@ -590,16 +590,16 @@ export default function AdminPage() {
               }
             }
 
-            toast.success(result.message || "Emailovi uspješno poslani!");
+            toast.success(result.message || "E-mailovi su uspješno poslani!");
           } else {
             toast.error(
-              `Greška pri slanju emailova: ${result.error || "Nepoznata greška"}`,
+              `Greška pri slanju e-mailova: ${result.error || "Nepoznata greška"}`,
             );
           }
         }
       } catch (error) {
         console.error("Error sending emails:", error);
-        toast.error("Dogodila se greška prilikom slanja emailova");
+        toast.error("Dogodila se greška prilikom slanja e-mailova");
       }
     }
 
@@ -610,8 +610,8 @@ export default function AdminPage() {
       .eq("id", campaignId);
 
     const successMessage = sendImmediately
-      ? "Svi emailovi poslani odmah!"
-      : "Kampanja pokrenuta! Emailovi se šalju tijekom 7 dana.";
+      ? "Svi e-mailovi su poslani odmah!"
+      : "Kampanja je pokrenuta! E-mailovi se šalju tokom 7 dana.";
 
     toast.success(successMessage);
     loadCampaigns();
@@ -624,7 +624,7 @@ export default function AdminPage() {
 
     // Check if already clicked to avoid double counting
     if (recipient.clicked_at) {
-      toast.info("Primatelj je već kliknuo");
+      toast.info("Primalac je već kliknuo");
       return;
     }
 
@@ -642,7 +642,7 @@ export default function AdminPage() {
         .eq("id", campaign.id);
     }
 
-    toast.success("Klik zabilježen");
+    toast.success("Klik je zabilježen");
     // Refresh the data to show the updated click status
     if (selectedCampaign) {
       await loadCampaignRecipients(selectedCampaign);
@@ -652,25 +652,24 @@ export default function AdminPage() {
   };
 
   const handleDeleteRecipient = async (recipientId: string) => {
-    if (!confirm("Jeste li sigurni da želite obrisati ovog primatelja?"))
-      return;
+    if (!confirm("Da li ste sigurni da želite obrisati ovog primaoca?")) return;
     const { error } = await supabase
       .from("campaign_recipients")
       .delete()
       .eq("id", recipientId);
 
     if (!error) {
-      toast.success("Primatelj obrisan");
+      toast.success("Primalac je obrisan");
       loadCampaignRecipients(selectedCampaign!);
     } else {
-      toast.error("Greška pri brisanju primatelja");
+      toast.error("Greška pri brisanju primaoca");
     }
   };
 
   const handleDeleteCampaign = async (campaignId: string) => {
     if (
       !confirm(
-        "Jeste li sigurni da želite obrisati ovu kampanju i sve njezine primatelje?",
+        "Da li ste sigurni da želite obrisati ovu kampanju i sve njene primaoce?",
       )
     )
       return;
@@ -681,7 +680,7 @@ export default function AdminPage() {
       .eq("campaign_id", campaignId);
 
     if (recipientError) {
-      toast.error("Greška pri brisanju primatelja kampanje");
+      toast.error("Greška pri brisanju primalaca kampanje");
       return;
     }
 
@@ -692,7 +691,7 @@ export default function AdminPage() {
       .eq("id", campaignId);
 
     if (!campaignError) {
-      toast.success("Kampanja i svi njezini primatelji obrisani");
+      toast.success("Kampanja i svi njeni primaoci su obrisani");
       loadCampaigns();
       loadAllCampaignRecipients();
       loadPhishingAttempts();
@@ -703,7 +702,7 @@ export default function AdminPage() {
 
   // Phishing attempts management functions
   const handleDeletePhishingAttempt = async (attemptId: string) => {
-    if (!confirm("Jeste li sigurni da želite obrisati ovaj phishing pokušaj?"))
+    if (!confirm("Da li ste sigurni da želite obrisati ovaj Phishing pokušaj?"))
       return;
 
     const { error } = await supabase
@@ -712,10 +711,10 @@ export default function AdminPage() {
       .eq("id", attemptId);
 
     if (!error) {
-      toast.success("Phishing pokušaj obrisan");
+      toast.success("Phishing pokušaj je obrisan");
       loadPhishingAttempts();
     } else {
-      toast.error("Greška pri brisanju phishing pokušaja");
+      toast.error("Greška pri brisanju Phishing pokušaja");
     }
   };
 
@@ -727,7 +726,7 @@ export default function AdminPage() {
 
     if (
       !confirm(
-        `Jeste li sigurni da želite obrisati ${selectedPhishingAttempts.length} phishing pokušaja?`,
+        `Da li ste sigurni da želite obrisati ${selectedPhishingAttempts.length} Phishing pokušaja?`,
       )
     )
       return;
@@ -740,15 +739,15 @@ export default function AdminPage() {
 
       if (!error) {
         toast.success(
-          `Obrisano ${selectedPhishingAttempts.length} phishing pokušaja`,
+          `Obrisano ${selectedPhishingAttempts.length} Phishing pokušaja`,
         );
         setSelectedPhishingAttempts([]);
         loadPhishingAttempts();
       } else {
-        toast.error("Greška pri brisanju phishing pokušaja");
+        toast.error("Greška pri brisanju Phishing pokušaja");
       }
     } catch (error) {
-      toast.error("Greška pri brisanju phishing pokušaja");
+      toast.error("Greška pri brisanju Phishing pokušaja");
     }
   };
 
@@ -774,18 +773,18 @@ export default function AdminPage() {
     try {
       const csvContent = [
         [
-          "Email",
+          "E-mail",
           "Maskirana lozinka",
           "Datum pokušaja",
           "Kampanja",
-          "Ime primatelja",
+          "Ime primaoca",
         ].join(","),
         ...filteredPhishingAttempts.map((attempt: any) =>
           [
             attempt.email,
             attempt.password,
             attempt.submitted_at
-              ? new Date(attempt.submitted_at).toLocaleString("hr-HR")
+              ? new Date(attempt.submitted_at).toLocaleString("sr-Latn-RS")
               : "",
             attempt.email_campaigns?.name || "Nepoznata",
             attempt.campaign_recipients?.first_name || "Nepoznato",
@@ -970,7 +969,7 @@ export default function AdminPage() {
                 Kontrolna ploča
               </h1>
               <p className="text-google-text-secondary text-sm">
-                Upravljanje pitanjima, rezultatima i email kampanjama
+                Upravljanje pitanjima, rezultatima i e-mail kampanjama
               </p>
             </div>
           </div>
@@ -989,7 +988,7 @@ export default function AdminPage() {
           <div className="bg-white border border-google-border rounded-xl p-4">
             <div className="flex items-center gap-2 text-google-text-secondary mb-1">
               <Users className="w-4 h-4" />
-              <span className="text-xs">Sudionici</span>
+              <span className="text-xs">Učesnici</span>
             </div>
             <p className="text-2xl font-medium text-google-text-primary">
               {analytics.totalParticipants}
@@ -998,7 +997,7 @@ export default function AdminPage() {
           <div className="bg-white border border-google-border rounded-xl p-4">
             <div className="flex items-center gap-2 text-google-text-secondary mb-1">
               <Mail className="w-4 h-4" />
-              <span className="text-xs">Emailova</span>
+              <span className="text-xs">E-mailova</span>
             </div>
             <p className="text-2xl font-medium text-google-text-primary">
               {analytics.uniqueEmails}
@@ -1095,7 +1094,7 @@ export default function AdminPage() {
             }`}
           >
             <Send className="w-4 h-4 inline mr-2" />
-            Email Kampanje ({campaigns.length})
+            E-mail kampanje ({campaigns.length})
           </button>
           <button
             onClick={() => setActiveTab("analytics")}
@@ -1139,7 +1138,7 @@ export default function AdminPage() {
                         })
                       }
                       className="google-input mt-1"
-                      placeholder="Npr. Da li je ovaj e-mail pokušaj phishinga?"
+                      placeholder="Npr. Da li je ovaj e-mail pokušaj Phishinga?"
                       required
                     />
                   </div>
@@ -1229,7 +1228,7 @@ export default function AdminPage() {
                       setFormData({ ...formData, explanation: e.target.value })
                     }
                     className="google-input mt-1"
-                    placeholder="Zašto je ovo phishing / legitimna poruka..."
+                    placeholder="Zašto je ovo Phishing / legitimna poruka..."
                     required
                   />
                 </div>
@@ -1335,7 +1334,7 @@ export default function AdminPage() {
                       Ime
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
-                      Email
+                      E-mail
                     </th>
                     <th className="px-4 py-3 text-center text-xs font-medium text-google-text-secondary uppercase">
                       Rezultat
@@ -1383,7 +1382,7 @@ export default function AdminPage() {
                       </td>
                       <td className="px-4 py-3 text-google-text-secondary">
                         {format(new Date(a.completed_at), "d.M.yyyy. HH:mm", {
-                          locale: hr,
+                          locale: srLatn,
                         })}
                       </td>
                       <td className="px-4 py-3 text-right">
@@ -1407,7 +1406,7 @@ export default function AdminPage() {
           <div className="bg-white border border-google-border rounded-xl p-6">
             <h2 className="text-lg font-medium text-google-text-primary flex items-center gap-2 mb-6">
               <Mail className="w-5 h-5" />
-              SMTP Postavke za slanje emailova
+              SMTP postavke za slanje e-mailova
             </h2>
 
             <form onSubmit={handleSaveSmtp} className="space-y-4 max-w-2xl">
@@ -1477,7 +1476,7 @@ export default function AdminPage() {
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
                   <Label className="text-sm text-google-text-secondary">
-                    Email pošiljatelja
+                    E-mail pošiljatelja
                   </Label>
                   <Input
                     value={smtpForm.from_email}
@@ -1528,7 +1527,7 @@ export default function AdminPage() {
             <div className="bg-white border border-google-border rounded-xl p-6">
               <h2 className="text-lg font-medium text-google-text-primary flex items-center gap-2 mb-6">
                 <Plus className="w-5 h-5" />
-                Nova email kampanja - Uposlenik mjeseca
+                Nova e-mail kampanja - Zaposlenik mjeseca
               </h2>
 
               <div className="space-y-4 max-w-2xl">
@@ -1568,7 +1567,7 @@ export default function AdminPage() {
 
                 <div>
                   <Label className="text-sm text-google-text-secondary">
-                    Predmet emaila
+                    Predmet e-maila
                   </Label>
                   <Input
                     value={campaignForm.subject}
@@ -1584,7 +1583,7 @@ export default function AdminPage() {
 
                 <div>
                   <Label className="text-sm text-google-text-secondary">
-                    Tijelo emaila
+                    Tijelo e-maila
                   </Label>
                   <Textarea
                     value={campaignForm.body}
@@ -1592,14 +1591,14 @@ export default function AdminPage() {
                       setCampaignForm({ ...campaignForm, body: e.target.value })
                     }
                     className="google-input mt-1 min-h-[150px]"
-                    placeholder="Koristi {{ime}} za ime primatelja, {{link}} za tracking link"
+                    placeholder="Koristi {{ime}} za ime primaoca, {{link}} za tracking link"
                   />
                 </div>
 
                 {/* Manual Recipient Entry */}
                 <div className="border border-google-border rounded-lg p-4 bg-gray-50">
                   <h4 className="text-sm font-medium text-google-text-primary mb-3">
-                    Ručni unos primatelja
+                    Ručni unos primalaca
                   </h4>
                   <div className="flex gap-2 mb-3">
                     <Input
@@ -1611,7 +1610,7 @@ export default function AdminPage() {
                     <Input
                       value={newRecipientEmail}
                       onChange={(e) => setNewRecipientEmail(e.target.value)}
-                      placeholder="email@primjer.com"
+                      placeholder="e-mail@primjer.com"
                       className="google-input flex-1"
                       type="email"
                     />
@@ -1654,8 +1653,8 @@ export default function AdminPage() {
 
                   <p className="text-xs text-google-text-secondary mt-2">
                     {manualRecipients.length > 0
-                      ? `${manualRecipients.length} ručno dodanih primatelja`
-                      : "Ili će se koristiti sudionici kviza ako nema ručno dodanih primatelja"}
+                      ? `${manualRecipients.length} ručno dodanih primalaca`
+                      : "Ili će se koristiti učesnici kviza ako nema ručno dodanih primalaca"}
                   </p>
                 </div>
 
@@ -1669,7 +1668,7 @@ export default function AdminPage() {
                     {manualRecipients.length > 0
                       ? manualRecipients.length
                       : attempts.length}{" "}
-                    primatelja)
+                    primalaca)
                   </Button>
                 </div>
               </div>
@@ -1696,7 +1695,7 @@ export default function AdminPage() {
                         <div className="flex items-center gap-4 mt-2 text-xs text-google-text-secondary">
                           <span className="flex items-center gap-1">
                             <Users className="w-3 h-3" />
-                            {c.total_recipients} primatelja
+                            {c.total_recipients} primalaca
                           </span>
                           <span className="flex items-center gap-1">
                             <MousePointer className="w-3 h-3" />
@@ -1705,7 +1704,7 @@ export default function AdminPage() {
                           <span className="flex items-center gap-1">
                             <Calendar className="w-3 h-3" />
                             {format(new Date(c.created_at), "d.M.yyyy.", {
-                              locale: hr,
+                              locale: srLatn,
                             })}
                           </span>
                         </div>
@@ -1778,7 +1777,7 @@ export default function AdminPage() {
                       campaignRecipients.length > 0 && (
                         <div className="mt-4 pt-4 border-t border-google-border">
                           <h5 className="text-sm font-medium text-google-text-secondary mb-3">
-                            Primatelji i analitika
+                            Primalaci i analitika
                           </h5>
                           <div className="max-h-60 overflow-y-auto">
                             <table className="w-full text-sm">
@@ -1788,7 +1787,7 @@ export default function AdminPage() {
                                     Ime
                                   </th>
                                   <th className="px-3 py-2 text-left text-xs text-google-text-secondary">
-                                    Email
+                                    E-mail
                                   </th>
                                   <th className="px-3 py-2 text-center text-xs text-google-text-secondary">
                                     Poslano
@@ -1871,323 +1870,321 @@ export default function AdminPage() {
 
         {/* Analytics Tab */}
         {activeTab === "analytics" && (
-          <div className="space-y-6">
-            {/* Phishing Attempts Section */}
-            <div className="bg-white border border-google-border rounded-xl p-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-lg font-medium text-google-text-primary flex items-center gap-2">
-                  <AlertCircle className="w-5 h-5" />
-                  Pokušaji prijave (Phishing pokušaji)
-                  <span className="ml-2 px-2 py-1 text-xs font-medium bg-google-red/10 text-google-red rounded-full">
-                    {phishingAttempts.length}
-                  </span>
-                </h2>
-                {phishingAttempts.length > 0 && (
-                  <button
-                    onClick={handleExportPhishingAttempts}
-                    className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-google-blue bg-google-blue/10 hover:bg-google-blue/20 rounded-lg transition-colors"
+          <div className="bg-white border border-google-border rounded-xl p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-lg font-medium text-google-text-primary flex items-center gap-2">
+                <AlertCircle className="w-5 h-5" />
+                Pokušaji prijave (Phishing pokušaji)
+                <span className="ml-2 px-2 py-1 text-xs font-medium bg-google-red/10 text-google-red rounded-full">
+                  {phishingAttempts.length}
+                </span>
+              </h2>
+              {phishingAttempts.length > 0 && (
+                <button
+                  onClick={handleExportPhishingAttempts}
+                  className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-google-blue bg-google-blue/10 hover:bg-google-blue/20 rounded-lg transition-colors"
+                >
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
                   >
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                      />
-                    </svg>
-                    Izvezi CSV
-                  </button>
-                )}
-              </div>
-
-              {/* Statistics Cards */}
-              {phishingAttempts.length > 0 && (
-                <div className="grid md:grid-cols-4 gap-4 mb-6">
-                  <div className="bg-google-blue/5 border border-google-blue/20 rounded-lg p-4">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-google-blue/10 rounded-lg">
-                        <Users className="w-5 h-5 text-google-blue" />
-                      </div>
-                      <div>
-                        <p className="text-sm text-google-text-secondary">
-                          Ukupno pokušaja
-                        </p>
-                        <p className="text-xl font-bold text-google-text-primary">
-                          {phishingAttempts.length}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="bg-google-green/5 border border-google-green/20 rounded-lg p-4">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-google-green/10 rounded-lg">
-                        <Mail className="w-5 h-5 text-google-green" />
-                      </div>
-                      <div>
-                        <p className="text-sm text-google-text-secondary">
-                          Jedinstveni emailovi
-                        </p>
-                        <p className="text-xl font-bold text-google-text-primary">
-                          {new Set(phishingAttempts.map((a) => a.email)).size}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="bg-google-yellow/5 border border-google-yellow/20 rounded-lg p-4">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-google-yellow/10 rounded-lg">
-                        <Calendar className="w-5 h-5 text-google-yellow" />
-                      </div>
-                      <div>
-                        <p className="text-sm text-google-text-secondary">
-                          Posljednji pokušaj
-                        </p>
-                        <p className="text-sm font-bold text-google-text-primary">
-                          {phishingAttempts[0]?.submitted_at
-                            ? format(
-                                new Date(phishingAttempts[0].submitted_at),
-                                "d.M.yyyy",
-                                { locale: hr },
-                              )
-                            : "Nema"}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="bg-google-red/5 border border-google-red/20 rounded-lg p-4">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-google-red/10 rounded-lg">
-                        <TrendingUp className="w-5 h-5 text-google-red" />
-                      </div>
-                      <div>
-                        <p className="text-sm text-google-text-secondary">
-                          Uspješnost
-                        </p>
-                        <p className="text-xl font-bold text-google-text-primary">
-                          {campaignRecipients.length > 0
-                            ? Math.round(
-                                (phishingAttempts.length /
-                                  campaignRecipients.filter((r) => r.clicked_at)
-                                    .length) *
-                                  100,
-                              ) || 0
-                            : 0}
-                          %
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Search and Filter */}
-              {phishingAttempts.length > 0 && (
-                <div className="flex flex-col md:flex-row gap-4 mb-6">
-                  <div className="flex-1">
-                    <input
-                      type="text"
-                      placeholder="Pretraži po emailu ili imenu..."
-                      value={searchPhishing}
-                      onChange={(e) => setSearchPhishing(e.target.value)}
-                      className="w-full px-4 py-2 border border-google-border rounded-lg focus:outline-none focus:ring-2 focus:ring-google-blue focus:border-transparent"
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
                     />
-                  </div>
-                  <select
-                    value={filterCampaign}
-                    onChange={(e) => setFilterCampaign(e.target.value)}
-                    className="px-4 py-2 border border-google-border rounded-lg focus:outline-none focus:ring-2 focus:ring-google-blue focus:border-transparent"
-                  >
-                    <option value="all">Sve kampanje</option>
-                    {campaigns.map((campaign) => (
-                      <option key={campaign.id} value={campaign.id}>
-                        {campaign.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-
-              {/* Bulk Operations */}
-              {phishingAttempts.length > 0 && (
-                <div className="flex items-center justify-between mb-4 p-3 bg-gray-50 rounded-lg">
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="checkbox"
-                      checked={
-                        selectedPhishingAttempts.length ===
-                          filteredPhishingAttempts.length &&
-                        filteredPhishingAttempts.length > 0
-                      }
-                      onChange={handleSelectAllPhishingAttempts}
-                      className="w-4 h-4 text-google-blue border-gray-300 rounded focus:ring-google-blue"
-                    />
-                    <span className="text-sm text-google-text-secondary">
-                      {selectedPhishingAttempts.length > 0
-                        ? `Odabrano ${selectedPhishingAttempts.length} od ${filteredPhishingAttempts.length}`
-                        : `Odaberite stavke (${filteredPhishingAttempts.length} ukupno)`}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {selectedPhishingAttempts.length > 0 && (
-                      <>
-                        <button
-                          onClick={handleBulkDeletePhishingAttempts}
-                          className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-google-red bg-google-red/10 hover:bg-google-red/20 rounded-lg transition-colors"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                          Obriši odabrane ({selectedPhishingAttempts.length})
-                        </button>
-                        <button
-                          onClick={() => setSelectedPhishingAttempts([])}
-                          className="px-3 py-1.5 text-sm font-medium text-google-text-secondary hover:bg-gray-200 rounded-lg transition-colors"
-                        >
-                          Poništi odabir
-                        </button>
-                      </>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {filteredPhishingAttempts.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead className="bg-gray-50 border-y border-google-border">
-                      <tr>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase w-12">
-                          <input
-                            type="checkbox"
-                            checked={
-                              selectedPhishingAttempts.length ===
-                                filteredPhishingAttempts.length &&
-                              filteredPhishingAttempts.length > 0
-                            }
-                            onChange={handleSelectAllPhishingAttempts}
-                            className="w-4 h-4 text-google-blue border-gray-300 rounded focus:ring-google-blue"
-                          />
-                        </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
-                          Email
-                        </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
-                          Ime
-                        </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
-                          Maskirana lozinka
-                        </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
-                          Kampanja
-                        </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
-                          Datum pokušaja
-                        </th>
-                        <th className="px-4 py-3 text-right text-xs font-medium text-google-text-secondary uppercase">
-                          Akcije
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-google-border">
-                      {filteredPhishingAttempts.map((attempt: any) => (
-                        <tr
-                          key={attempt.id}
-                          className={
-                            selectedPhishingAttempts.includes(attempt.id)
-                              ? "bg-google-blue/5"
-                              : "hover:bg-gray-50"
-                          }
-                        >
-                          <td className="px-4 py-3">
-                            <input
-                              type="checkbox"
-                              checked={selectedPhishingAttempts.includes(
-                                attempt.id,
-                              )}
-                              onChange={() =>
-                                handleTogglePhishingAttemptSelection(attempt.id)
-                              }
-                              className="w-4 h-4 text-google-blue border-gray-300 rounded focus:ring-google-blue"
-                            />
-                          </td>
-                          <td className="px-4 py-3">
-                            <p className="font-medium text-google-text-primary">
-                              {attempt.email}
-                            </p>
-                          </td>
-                          <td className="px-4 py-3">
-                            <p className="text-sm text-google-text-secondary">
-                              {attempt.campaign_recipients?.first_name ||
-                                "Nepoznato"}
-                            </p>
-                          </td>
-                          <td className="px-4 py-3">
-                            <p className="text-sm text-google-red font-mono bg-red-50 px-2 py-1 rounded">
-                              {attempt.password}
-                            </p>
-                          </td>
-                          <td className="px-4 py-3">
-                            <span className="px-2 py-1 text-xs font-medium bg-google-blue/10 text-google-blue rounded-full">
-                              {attempt.email_campaigns?.name || "Nepoznata"}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3 text-google-text-secondary">
-                            {attempt.submitted_at
-                              ? format(
-                                  new Date(attempt.submitted_at),
-                                  "d.M.yyyy. HH:mm",
-                                  { locale: hr },
-                                )
-                              : "-"}
-                          </td>
-                          <td className="px-4 py-3 text-right">
-                            <button
-                              onClick={() =>
-                                handleDeletePhishingAttempt(attempt.id)
-                              }
-                              className="p-2 text-google-red hover:bg-google-red/10 rounded-lg"
-                              title="Obriši pokušaj"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  {filteredPhishingAttempts.length !==
-                    phishingAttempts.length && (
-                    <div className="mt-4 text-center text-sm text-google-text-secondary">
-                      Prikazano {filteredPhishingAttempts.length} od{" "}
-                      {phishingAttempts.length} pokušaja
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="text-center py-8 text-google-text-secondary">
-                  <AlertCircle className="w-12 h-12 mx-auto mb-3 opacity-30" />
-                  <p>
-                    {phishingAttempts.length === 0
-                      ? "Nema zabilježenih phishing pokušaja"
-                      : "Nema rezultata koji odgovaraju pretrazi"}
-                  </p>
-                  <p className="text-sm mt-1">
-                    {phishingAttempts.length === 0
-                      ? "Kada korisnici unose svoje podatke na phishing stranici, pojavit će se ovdje."
-                      : "Pokušajte promijeniti filtere ili pretragu"}
-                  </p>
-                </div>
+                  </svg>
+                  Izvezi CSV
+                </button>
               )}
             </div>
+
+            {/* Statistics Cards */}
+            {phishingAttempts.length > 0 && (
+              <div className="grid md:grid-cols-4 gap-4 mb-6">
+                <div className="bg-google-blue/5 border border-google-blue/20 rounded-lg p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-google-blue/10 rounded-lg">
+                      <Users className="w-5 h-5 text-google-blue" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-google-text-secondary">
+                        Ukupno pokušaja
+                      </p>
+                      <p className="text-xl font-bold text-google-text-primary">
+                        {phishingAttempts.length}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-google-green/5 border border-google-green/20 rounded-lg p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-google-green/10 rounded-lg">
+                      <Mail className="w-5 h-5 text-google-green" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-google-text-secondary">
+                        Jedinstveni e-mailovi
+                      </p>
+                      <p className="text-xl font-bold text-google-text-primary">
+                        {new Set(phishingAttempts.map((a) => a.email)).size}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-google-yellow/5 border border-google-yellow/20 rounded-lg p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-google-yellow/10 rounded-lg">
+                      <Calendar className="w-5 h-5 text-google-yellow" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-google-text-secondary">
+                        Posljednji pokušaj
+                      </p>
+                      <p className="text-sm font-bold text-google-text-primary">
+                        {phishingAttempts[0]?.submitted_at
+                          ? format(
+                              new Date(phishingAttempts[0].submitted_at),
+                              "d.M.yyyy",
+                              { locale: srLatn },
+                            )
+                          : "Nema"}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-google-red/5 border border-google-red/20 rounded-lg p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-google-red/10 rounded-lg">
+                      <TrendingUp className="w-5 h-5 text-google-red" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-google-text-secondary">
+                        Uspješnost
+                      </p>
+                      <p className="text-xl font-bold text-google-text-primary">
+                        {campaignRecipients.length > 0
+                          ? Math.round(
+                              (phishingAttempts.length /
+                                campaignRecipients.filter((r) => r.clicked_at)
+                                  .length) *
+                                100,
+                            ) || 0
+                          : 0}
+                        %
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Search and Filter */}
+            {phishingAttempts.length > 0 && (
+              <div className="flex flex-col md:flex-row gap-4 mb-6">
+                <div className="flex-1">
+                  <input
+                    type="text"
+                    placeholder="Pretraži po e-mailu ili imenu..."
+                    value={searchPhishing}
+                    onChange={(e) => setSearchPhishing(e.target.value)}
+                    className="w-full px-4 py-2 border border-google-border rounded-lg focus:outline-none focus:ring-2 focus:ring-google-blue focus:border-transparent"
+                  />
+                </div>
+                <select
+                  value={filterCampaign}
+                  onChange={(e) => setFilterCampaign(e.target.value)}
+                  className="px-4 py-2 border border-google-border rounded-lg focus:outline-none focus:ring-2 focus:ring-google-blue focus:border-transparent"
+                >
+                  <option value="all">Sve kampanje</option>
+                  {campaigns.map((campaign) => (
+                    <option key={campaign.id} value={campaign.id}>
+                      {campaign.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {/* Bulk Operations */}
+            {phishingAttempts.length > 0 && (
+              <div className="flex items-center justify-between mb-4 p-3 bg-gray-50 rounded-lg">
+                <div className="flex items-center gap-3">
+                  <input
+                    type="checkbox"
+                    checked={
+                      selectedPhishingAttempts.length ===
+                        filteredPhishingAttempts.length &&
+                      filteredPhishingAttempts.length > 0
+                    }
+                    onChange={handleSelectAllPhishingAttempts}
+                    className="w-4 h-4 text-google-blue border-gray-300 rounded focus:ring-google-blue"
+                  />
+                  <span className="text-sm text-google-text-secondary">
+                    {selectedPhishingAttempts.length > 0
+                      ? `Odabrano ${selectedPhishingAttempts.length} od ${filteredPhishingAttempts.length}`
+                      : `Odaberite stavke (${filteredPhishingAttempts.length} ukupno)`}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  {selectedPhishingAttempts.length > 0 && (
+                    <>
+                      <button
+                        onClick={handleBulkDeletePhishingAttempts}
+                        className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-google-red bg-google-red/10 hover:bg-google-red/20 rounded-lg transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                        Obriši odabrane ({selectedPhishingAttempts.length})
+                      </button>
+                      <button
+                        onClick={() => setSelectedPhishingAttempts([])}
+                        className="px-3 py-1.5 text-sm font-medium text-google-text-secondary hover:bg-gray-200 rounded-lg transition-colors"
+                      >
+                        Poništi odabir
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
+            {filteredPhishingAttempts.length > 0 && (
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-gray-50 border-y border-google-border">
+                    <tr>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase w-12">
+                        <input
+                          type="checkbox"
+                          checked={
+                            selectedPhishingAttempts.length ===
+                              filteredPhishingAttempts.length &&
+                            filteredPhishingAttempts.length > 0
+                          }
+                          onChange={handleSelectAllPhishingAttempts}
+                          className="w-4 h-4 text-google-blue border-gray-300 rounded focus:ring-google-blue"
+                        />
+                      </th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
+                        E-mail
+                      </th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
+                        Ime
+                      </th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
+                        Prezime
+                      </th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
+                        Poslano
+                      </th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
+                        Kliknuto
+                      </th>
+                      <th className="px-4 py-3 text-right text-xs font-medium text-google-text-secondary uppercase">
+                        Akcija
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-google-border">
+                    {filteredPhishingAttempts.map((attempt: any) => (
+                      <tr
+                        key={attempt.id}
+                        className={
+                          selectedPhishingAttempts.includes(attempt.id)
+                            ? "bg-google-blue/5"
+                            : "hover:bg-gray-50"
+                        }
+                      >
+                        <td className="px-4 py-3">
+                          <input
+                            type="checkbox"
+                            checked={selectedPhishingAttempts.includes(
+                              attempt.id,
+                            )}
+                            onChange={() =>
+                              handleTogglePhishingAttemptSelection(attempt.id)
+                            }
+                            className="w-4 h-4 text-google-blue border-gray-300 rounded focus:ring-google-blue"
+                          />
+                        </td>
+                        <td className="px-4 py-3">
+                          <p className="font-medium text-google-text-primary">
+                            {attempt.email}
+                          </p>
+                        </td>
+                        <td className="px-4 py-3">
+                          <p className="text-sm text-google-text-secondary">
+                            {attempt.campaign_recipients?.first_name ||
+                              "Nepoznato"}
+                          </p>
+                        </td>
+                        <td className="px-4 py-3">
+                          <p className="text-sm text-google-red font-mono bg-red-50 px-2 py-1 rounded">
+                            {attempt.password}
+                          </p>
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className="px-2 py-1 text-xs font-medium bg-google-blue/10 text-google-blue rounded-full">
+                            {attempt.email_campaigns?.name || "Nepoznata"}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-google-text-secondary">
+                          {attempt.submitted_at
+                            ? format(
+                                new Date(attempt.submitted_at),
+                                "d.M.yyyy. HH:mm",
+                                { locale: srLatn },
+                              )
+                            : "-"}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <button
+                            onClick={() =>
+                              handleDeletePhishingAttempt(attempt.id)
+                            }
+                            className="p-2 text-google-red hover:bg-google-red/10 rounded-lg"
+                            title="Obriši pokušaj"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {filteredPhishingAttempts.length !==
+                  phishingAttempts.length && (
+                  <div className="mt-4 text-center text-sm text-google-text-secondary">
+                    Prikazano {filteredPhishingAttempts.length} od{" "}
+                    {phishingAttempts.length} pokušaja
+                  </div>
+                )}
+              </div>
+            )}
+
+            {filteredPhishingAttempts.length === 0 && (
+              <div className="text-center py-8 text-google-text-secondary">
+                <AlertCircle className="w-12 h-12 mx-auto mb-3 opacity-30" />
+                <p>
+                  {phishingAttempts.length === 0
+                    ? "Nema zabilježenih Phishing pokušaja"
+                    : "Nema rezultata koji odgovaraju pretrazi"}
+                </p>
+                <p className="text-sm mt-1">
+                  {phishingAttempts.length === 0
+                    ? "Kada korisnici unose svoje podatke na Phishing stranici, pojaviće se ovdje."
+                    : "Pokušajte promijeniti filtere ili pretragu"}
+                </p>
+              </div>
+            )}
 
             {/* Participant Analytics Section */}
             <div className="bg-white border border-google-border rounded-xl p-6">
               <h2 className="text-lg font-medium text-google-text-primary flex items-center gap-2 mb-6">
                 <TrendingUp className="w-5 h-5" />
-                Analitika sudionika
+                Analitika učesnika
               </h2>
 
               <div className="overflow-x-auto">
@@ -2195,10 +2192,10 @@ export default function AdminPage() {
                   <thead className="bg-gray-50 border-y border-google-border">
                     <tr>
                       <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
-                        Ime sudionika
+                        Ime učesnika
                       </th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-google-text-secondary uppercase">
-                        Email adresa
+                        E-mail adresa
                       </th>
                       <th className="px-4 py-3 text-center text-xs font-medium text-google-text-secondary uppercase">
                         Kliknuo
@@ -2245,7 +2242,7 @@ export default function AdminPage() {
                               ? format(
                                   new Date(clickedRecipient.clicked_at!),
                                   "d.M.yyyy. HH:mm",
-                                  { locale: hr },
+                                  { locale: srLatn },
                                 )
                               : "-"}
                           </td>
@@ -2261,7 +2258,7 @@ export default function AdminPage() {
             <div className="bg-white border border-google-border rounded-xl p-6">
               <h2 className="text-lg font-medium text-google-text-primary flex items-center gap-2 mb-6">
                 <Award className="w-5 h-5" />
-                Glasovi za uposlenika mjeseca
+                Glasovi za zaposlenika mjeseca
               </h2>
 
               {votes.length > 0 ? (
@@ -2347,7 +2344,7 @@ export default function AdminPage() {
                             </td>
                             <td className="px-4 py-3 text-google-text-secondary">
                               {format(new Date(v.voted_at), "d.M.yyyy. HH:mm", {
-                                locale: hr,
+                                locale: srLatn,
                               })}
                             </td>
                           </tr>
@@ -2361,7 +2358,7 @@ export default function AdminPage() {
                   <Award className="w-12 h-12 mx-auto mb-3 opacity-30" />
                   <p>Još nema zabilježenih glasova</p>
                   <p className="text-sm mt-1">
-                    Glasovi će se pojaviti kada sudionici kliknu na link u email
+                    Glasovi će se pojaviti kada učesnici kliknu na link u e-mail
                     kampanji
                   </p>
                 </div>
@@ -2404,7 +2401,7 @@ export default function AdminPage() {
                       </div>
                       <div className="flex items-center justify-between mt-2 text-xs text-google-text-secondary">
                         <span>{c.total_clicked || 0} klikova</span>
-                        <span>{c.total_recipients} primatelja</span>
+                        <span>{c.total_recipients} primalaca</span>
                       </div>
                     </div>
                   );

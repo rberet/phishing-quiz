@@ -24,7 +24,7 @@ const roboto = Roboto({
 export const metadata: Metadata = {
   title: "RTVL Sigurnost | Phishing Edukacija",
   description:
-    "Možete li prepoznati phishing napad? Testirajte svoju sposobnost prepoznavanja phishing napada uz interaktivni test namijenjen zaposlenicima Radio Televizije Lukavac.",
+    "Možete li prepoznati Phishing napad? Testirajte svoju sposobnost prepoznavanja Phishing napada uz interaktivni test namijenjen zaposlenima Radio Televizije Lukavac.",
   keywords: [
     "phishing",
     "sigurnost",
@@ -42,7 +42,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="hr" suppressHydrationWarning>
+    <html lang="sr" suppressHydrationWarning>
       <body
         className={`${roboto.className} min-h-screen flex flex-col bg-white`}
         suppressHydrationWarning

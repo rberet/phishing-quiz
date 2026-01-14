@@ -29,9 +29,9 @@ const sections = [
     id: "intro-phishing",
     icon: AlertTriangle,
     color: "#EA4335",
-    title: "Što je Phishing?",
-    description: "Temelji razumijevanja digitalnih prijetnji",
-    content: `Phishing je sofisticirana tehnika socijalnog inženjeringa gdje napadači pokušavaju ukrasti osjetljive podatke (lozinke, brojeve kartica, osobne podatke) predstavljajući se kao pouzdani entiteti. Naziv dolazi od engleske riječi "fishing" (pecanje) jer napadači "bacaju mamac" nadajući se da će netko "zagrist". Ovi napadi mogu biti masovni (poslani tisućama ljudi) ili ciljani (spear phishing) usmjereni na specifične osobe ili organizacije.`,
+    title: "Šta je Phishing?",
+    description: "Osnove razumijevanja digitalnih prijetnji",
+    content: `Phishing je sofisticirana tehnika socijalnog inženjeringa gdje napadači pokušavaju ukrasti osjetljive podatke (lozinke, brojeve kartica, lične podatke) predstavljajući se kao pouzdani entiteti. Naziv dolazi od engleske riječi "fishing" (pecanje) jer napadači "bacaju mamac" nadajući se da će neko "zagristi". Ovi napadi mogu biti masovni (poslani hiljadama ljudi) ili ciljani (Spear Phishing) usmjereni na specifične osobe ili organizacije.`,
     tips: [
       {
         bold: "Psihološka manipulacija",
@@ -43,11 +43,11 @@ const sections = [
       },
       {
         bold: "Statistika",
-        text: "91% svih cyber napada počinje phishing e-mailom. Prosječna organizacija prima 14 zlonamjernih e-mailova dnevno.",
+        text: "91% svih cyber napada počinje Phishing e-mailom. Prosječna organizacija prima 14 zlonamjernih e-mailova dnevno.",
       },
       {
         bold: "Cijena napada",
-        text: "Prosječna šteta od uspješnog phishing napada na organizaciju iznosi preko 100.000€.",
+        text: "Prosječna šteta od uspješnog Phishing napada na organizaciju iznosi preko 100.000€.",
       },
     ],
     examples: [
@@ -57,29 +57,29 @@ const sections = [
       },
     ],
     detailedContent: `
-### Kako phishing funkcionira
+### Kako Phishing funkcioniše
 
-1. **Istraživanje žrtve** - Napadači prikupljaju informacije s LinkedIn-a, društvenih mreža, web stranica tvrtki
+1. **Istraživanje žrtve** - Napadači prikupljaju informacije s LinkedIn-a, društvenih mreža, web stranica kompanija
 2. **Kreiranje mamca** - Dizajniraju uvjerljivu poruku koja izgleda legitimno
 3. **Dostava** - Šalju e-mail, SMS, ili koriste društvene mreže
 4. **Eksploatacija** - Kada žrtva klikne link ili otvori privitak, napadači dobivaju pristup
 5. **Monetizacija** - Ukradi podaci se prodaju ili koriste za daljnje napade
 
-### Vrste phishinga po sofisticiranosti
+### Vrste Phishinga po sofisticiranosti
 
-- **Masovni phishing**: Generičke poruke poslane tisućama adresa
-- **Spear phishing**: Ciljani napadi na specifične osobe s personaliziranim sadržajem
+- **Masovni Phishing**: Generičke poruke poslane hiljadama adresa
+- **Spear Phishing**: Ciljani napadi na specifične osobe sa personalizovanim sadržajem
 - **Whaling**: Napadi na visoko pozicionirane osobe (direktori, CEO)
-- **Clone phishing**: Kopiranje legitimnih e-mailova s izmijenjenim linkovima
+- **Clone Phishing**: Kopiranje legitimnih e-mailova s izmijenjenim linkovima
     `,
   },
   {
     id: "email-phishing",
     icon: Mail,
     color: "#4285F4",
-    title: "Email Phishing - Detaljna Analiza",
+    title: "E-mail Phishing - Detaljna Analiza",
     description: "Anatomija lažnog e-maila",
-    content: `Email phishing je najrašireniji oblik napada. Moderni phishing e-mailovi mogu biti gotovo savršene kopije legitimnih poruka, uključujući logotipe, formatiranje, pa čak i potpise zaposlenika. Napadači koriste napredne tehnike kao što su spoofing (lažiranje adrese pošiljatelja) i homograph napadi (korištenje sličnih znakova iz različitih pisama).`,
+    content: `E-mail Phishing je najrašireniji oblik napada. Moderni Phishing e-mailovi mogu biti gotovo savršene kopije legitimnih poruka, uključujući logotipe, formatiranje, pa čak i potpise zaposlenika. Napadači koriste napredne tehnike kao što su spoofing (lažiranje adrese pošiljatelja) i homograph napadi (korištenje sličnih znakova iz različitih pisama).`,
     tips: [
       {
         bold: "Provjera pošiljatelja",
@@ -87,15 +87,15 @@ const sections = [
       },
       {
         bold: "Analiza linkova",
-        text: "Prije klika, zadržite miš iznad linka. U donjem lijevom kutu preglednika vidjet ćete stvarni URL. Ako se razlikuje od prikazanog teksta - phishing!",
+        text: "Prije klika, zadržite miš iznad linka. U donjem lijevom kutu preglednika vidjećete stvarni URL. Ako se razlikuje od prikazanog teksta - Phishing!",
       },
       {
         bold: "Privici su opasni",
         text: "Nikad ne otvarajte .exe, .scr, .zip ili Office dokumente s omogućenim makroima od nepoznatih pošiljatelja. Čak i PDF može sadržavati zlonamjerni kod.",
       },
       {
-        bold: "Bez osobnih podataka",
-        text: "Legitimne tvrtke NIKADA ne traže lozinke, PIN-ove ili brojeve kartica putem e-maila. Niti jedna. Nikada.",
+        bold: "Bez ličnih podataka",
+        text: "Legitimne kompanije NIKADA ne traže lozinke, PIN-ove ili brojeve kartica putem e-maila. Nijedna. Nikada.",
       },
     ],
     examples: [
@@ -110,21 +110,21 @@ const sections = [
 | Znak upozorenja | Objašnjenje |
 |-----------------|-------------|
 | Generički pozdravi | "Dragi korisniče" umjesto vašeg imena |
-| Gramatičke greške | Profesionalne tvrtke imaju lektore |
+| Gramatičke greške | Profesionalne kompanije imaju lektore |
 | Neočekivani privici | Posebno .exe, .zip, ili Office s makroima |
 | Prijeteći ton | "Račun će biti zatvoren", "Pravna akcija" |
-| Sumnjivi linkovi | URL ne odgovara tvrtki |
-| Zahtjev za osobnim podacima | Lozinke, PIN, OIB |
+| Sumnjivi linkovi | URL ne odgovara kompaniji |
+| Zahtjev za ličnim podacima | Lozinke, PIN, OIB |
 
 ### Primjer analize sumnjivog e-maila
 
 **Sumnjivi elementi:**
 - Adresa pošiljatelja: noreply@netflix-billing.com (prava domena je netflix.com)
-- Hitnost: "Vaše članstvo istječe za 2 sata!"
+- Hitnost: "Vaše članstvo ističe za 2 sata!"
 - Link: Prikazuje "netflix.com" ali vodi na "netfl1x-verify.com"
 - Traži: Broj kartice, CVV, datum isteka
 
-**Što napraviti:** Ne klikati ništa. Otvoriti Netflix direktno u pregledniku i provjeriti status računa.
+**Šta uraditi:** Ne klikati ništa. Otvoriti Netflix direktno u pregledaču i provjeriti status računa.
     `,
   },
   {
@@ -149,7 +149,7 @@ const sections = [
       },
       {
         bold: "HTTPS nije garancija",
-        text: "Zeleni lokot znači samo da je veza šifrirana, NE da je stranica legitimna. Phishing stranice često imaju HTTPS certifikate.",
+        text: "Zeleni lokot znači samo da je veza šifrirana, NE da je stranica legitimna. Phishing stranice često imaju HTTPS sertifikate.",
       },
     ],
     examples: [
@@ -179,8 +179,8 @@ protokol │   domena        putanja
 
 ### Provjera sigurnosti stranice
 
-- Provjerite certifikat klikom na lokot
-- Tražite ime tvrtke u EV certifikatima
+- Provjerite sertifikat klikom na lokot
+- Tražite ime kompanije u EV certifikatima
 - Usporedite s poznatom adresom (bookmark)
 - Koristite alate kao VirusTotal za provjeru URL-ova
     `,
@@ -191,15 +191,15 @@ protokol │   domena        putanja
     color: "#9334E6",
     title: "Spear Phishing i Ciljani Napadi",
     description: "Kada vas napadač poznaje imenom",
-    content: `Za razliku od masovnog phishinga, spear phishing je personaliziran napad. Napadač istražuje žrtvu - pregledava LinkedIn profil, objave na društvenim mrežama, web stranicu tvrtke. Zatim kreira uvjerljivu poruku koja referencira stvarne projekte, kolege ili događaje. Ovi napadi imaju 10x veću uspješnost od masovnog phishinga.`,
+    content: `Za razliku od masovnog Phishinga, Spear Phishing je personalizovan napad. Napadač istražuje žrtvu - pregledava LinkedIn profil, objave na društvenim mrežama, web stranicu kompanije. Zatim kreira uvjerljivu poruku koja referencira stvarne projekte, kolege ili događaje. Ovi napadi imaju 10x veću uspješnost od masovnog Phishinga.`,
     tips: [
       {
         bold: "OSINT prikupljanje",
-        text: "Napadači koriste javno dostupne informacije. Vaš LinkedIn profil, Facebook objave, podaci o tvrtki - sve se može iskoristiti za kreiranje uvjerljivog napada.",
+        text: "Napadači koriste javno dostupne informacije. Vaš LinkedIn profil, Facebook objave, podaci o kompaniji - sve se može iskoristiti za kreiranje uvjerljivog napada.",
       },
       {
         bold: "Lažni kolege",
-        text: "E-mail koji izgleda kao da dolazi od kolege ili šefa, s referencom na stvarni projekt ili sastanak, može biti spear phishing. Uvijek provjerite alternativnim kanalom.",
+        text: "E-mail koji izgleda kao da dolazi od kolege ili šefa, sa referencom na stvarni projekat ili sastanak, može biti Spear Phishing. Uvijek provjerite alternativnim kanalom.",
       },
       {
         bold: "Timing napada",
@@ -217,7 +217,7 @@ protokol │   domena        putanja
       },
     ],
     detailedContent: `
-### Faze spear phishing napada
+### Faze Spear Phishing napada
 
 1. **Reconnaissance** - Istraživanje žrtve putem OSINT-a
 2. **Weaponization** - Priprema personaliziranog mamca
@@ -229,7 +229,7 @@ protokol │   domena        putanja
 
 ### Business Email Compromise (BEC)
 
-BEC je sofisticirana varijanta spear phishinga usmjerena na poslovne transakcije:
+BEC je sofisticirana varijanta Spear Phishinga usmjerena na poslovne transakcije:
 
 - **CEO Fraud**: Lažni e-mail od direktora koji traži hitni transfer
 - **Invoice Scam**: Lažna faktura s promijenjenim bankovnim podacima
@@ -245,7 +245,7 @@ BEC je sofisticirana varijanta spear phishinga usmjerena na poslovne transakcije
     color: "#FF5722",
     title: "Smishing i Vishing",
     description: "Napadi putem SMS-a i telefona",
-    content: `Smishing (SMS phishing) i vishing (voice phishing) iskorištavaju našu tendenciju da više vjerujemo telefonskim porukama nego e-mailu. SMS poruke imaju stopu otvaranja od 98% (nasuprot 20% za e-mail), što ih čini vrlo atraktivnim kanalom za napadače. Vishing koristi ljudski glas za stvaranje lažnog osjećaja hitnosti i autoriteta.`,
+    content: `Smishing (SMS Phishing) i Vishing (voice Phishing) iskorištavaju našu tendenciju da više vjerujemo telefonskim porukama nego e-mailu. SMS poruke imaju stopu otvaranja od 98% (nasuprot 20% za e-mail), što ih čini vrlo atraktivnim kanalom za napadače. Vishing koristi ljudski glas za stvaranje lažnog osjećaja hitnosti i autoriteta.`,
     tips: [
       {
         bold: "Lažne dostave",
@@ -303,10 +303,10 @@ BEC je sofisticirana varijanta spear phishinga usmjerena na poslovne transakcije
     color: "#E91E63",
     title: "Phishing na Društvenim Mrežama",
     description: "Opasnosti u vašem feed-u",
-    content: `Društvene mreže su idealno okruženje za phishing. Napadači mogu vidjeti vaše interese, prijatelje, radnu poziciju - sve potrebno za kreiranje uvjerljivog napada. Kompromitirani računi prijatelja šalju poruke kojima prirodno vjerujete. Lažni profili tvrtki nude "posebne ponude" ili "podršku".`,
+    content: `Društvene mreže su idealno okruženje za Phishing. Napadači mogu vidjeti vaše interese, prijatelje, radnu poziciju - sve potrebno za kreiranje uvjerljivog napada. Kompromitovani računi prijatelja šalju poruke kojima prirodno vjerujete. Lažni profili kompanija nude "posebne ponude" ili "podršku".`,
     tips: [
       {
-        bold: "Kompromitirani prijatelji",
+        bold: "Kompromitovani prijatelji",
         text: "Ako prijatelj iznenada traži novac, dijeli čudne linkove ili se ponaša neobično - njihov račun je možda hakiran. Kontaktirajte ih drugim kanalom.",
       },
       {
@@ -319,7 +319,7 @@ BEC je sofisticirana varijanta spear phishinga usmjerena na poslovne transakcije
       },
       {
         bold: "Verifikacijske prijevare",
-        text: "Poruke o 'verifikaciji računa' s linkovima su prijevara. Facebook/Instagram vas nikad ne kontaktiraju putem DM-a za verifikaciju.",
+        text: "Poruke o 'verifikaciji računa' s linkovima su prijevara. Facebook/Instagram vas nikada ne kontaktiraju putem DM-a za verifikaciju.",
       },
     ],
     examples: [
@@ -346,7 +346,7 @@ Lažni profili grade romantične veze mjesecima prije nego traže novac. Posebno
 ### Zaštita profila
 
 - Omogućite 2FA na svim mrežama
-- Ograničite vidljivost osobnih podataka
+- Ograničite vidljivost ličnih podataka
 - Ne prihvaćajte zahtjeve od nepoznatih
 - Budite skeptični prema "predobrim" ponudama
 - Provjerite URL prije logiranja
@@ -358,7 +358,7 @@ Lažni profili grade romantične veze mjesecima prije nego traže novac. Posebno
     color: "#795548",
     title: "Socijalni Inženjering",
     description: "Hakiranje ljudske psihologije",
-    content: `Socijalni inženjering je umijeće manipuliranja ljudima da učine nešto što inače ne bi. Dok se tehnički napadi fokusiraju na softver, socijalni inženjering cilja ljudsku psihologiju. Poznati haker Kevin Mitnick tvrdio je da je "lakše hakirati ljude nego računala". Razumijevanje ovih tehnika je ključno za obranu.`,
+    content: `Socijalni inženjering je umijeće manipuliranja ljudima da učine nešto što inače ne bi. Dok se tehnički napadi fokusiraju na softver, socijalni inženjering cilja ljudsku psihologiju. Poznati haker Kevin Mitnick tvrdio je da je "lakše hakirati ljude nego računare". Razumijevanje ovih tehnika je ključno za odbranu.`,
     tips: [
       {
         bold: "Pretexting",
@@ -401,7 +401,7 @@ Napadači koriste dobro poznate psihološke principe:
 Inficiranje web stranica koje vaša ciljna skupina često posjećuje.
 
 #### Supply Chain Attack
-Kompromitiranje softvera ili usluge koju koristi ciljana organizacija.
+Kompromitovanje softvera ili usluge koju koristi ciljana organizacija.
 
 #### Deep Fake
 Korištenje AI-a za kreiranje uvjerljivih video ili audio snimki poznatih osoba.
@@ -420,11 +420,11 @@ Korištenje AI-a za kreiranje uvjerljivih video ili audio snimki poznatih osoba.
     color: "#607D8B",
     title: "Krađa Kredencijala",
     description: "Kako napadači prikupljaju lozinke",
-    content: `Credential harvesting je glavna svrha većine phishing napada. Napadači kreiraju savršene kopije login stranica (banke, Microsoft 365, Google) i čekaju da žrtve unesu podatke. Moderni napadi čak mogu zaobići 2FA korištenjem "man-in-the-middle" proxy servera koji u realnom vremenu presreću i koriste vaše tokene.`,
+    content: `Credential harvesting je glavna svrha većine Phishing napada. Napadači kreiraju savršene kopije login stranica (banke, Microsoft 365, Google) i čekaju da žrtve unesu podatke. Moderni napadi čak mogu zaobići 2FA korištenjem "man-in-the-middle" proxy servera koji u realnom vremenu presreću i koriste vaše tokene.`,
     tips: [
       {
         bold: "Bookmark login stranice",
-        text: "Nikad ne pristupajte login stranicama putem linkova iz e-maila. Koristite bookmarke ili ručno unesite poznatu adresu.",
+        text: "Nikada ne pristupajte login stranicama putem linkova iz e-maila. Koristite bookmarke ili ručno unesite poznatu adresu.",
       },
       {
         bold: "Password manager",
@@ -432,11 +432,11 @@ Korištenje AI-a za kreiranje uvjerljivih video ili audio snimki poznatih osoba.
       },
       {
         bold: "Phishing-resistant 2FA",
-        text: "Hardware ključevi (YubiKey, Google Titan) su otporni na phishing. Čak i ako unesete lozinku na lažnu stranicu, bez fizičkog ključa napadač ne može pristupiti.",
+        text: "Hardware ključevi (YubiKey, Google Titan) su otporni na Phishing. Čak i ako unesete lozinku na lažnu stranicu, bez fizičkog ključa napadač ne može pristupiti.",
       },
       {
         bold: "Login anomalije",
-        text: "Ako login forma izgleda drukčije nego obično, traži više podataka nego inače, ili imate 'osjećaj' da nešto nije u redu - vjerujte intuiciji.",
+        text: "Ako login forma izgleda drugačije nego obično, traži više podataka nego inače, ili imate 'osjećaj' da nešto nije u redu - vjerujte intuiciji.",
       },
     ],
     examples: [
@@ -446,7 +446,7 @@ Korištenje AI-a za kreiranje uvjerljivih video ili audio snimki poznatih osoba.
       },
     ],
     detailedContent: `
-### Kako funkcionira phishing stranica
+### Kako funkcioniše Phishing stranica
 
 1. Napadač kupuje sličnu domenu (typosquatting)
 2. Klonira izgled legitimne stranice
@@ -466,7 +466,7 @@ Simulacija popup prozora unutar web stranice - lažni "Sign in with Google" dija
 #### OAuth Phishing
 Zlouporaba legitimnog OAuth sustava za pristup podacima bez lozinke.
 
-### Znakovi kompromitirane prijave
+### Znakovi kompromitovane prijave
 
 - Neočekivane promjene lozinke
 - Nepoznate aktivne sesije
@@ -481,7 +481,7 @@ Zlouporaba legitimnog OAuth sustava za pristup podacima bez lozinke.
     color: "#FF9800",
     title: "Phishing u Poslovnom Okruženju",
     description: "Zaštita organizacije",
-    content: `Organizacije su primarne mete phishing napada zbog vrijednih podataka i potencijala za financijsku dobit. Business Email Compromise (BEC) napadi rezultiraju milijardama eura gubitaka godišnje. Jedna kompromitirana osoba može omogućiti pristup cijeloj mreži. Edukacija zaposlenika je jednako važna kao tehničke mjere zaštite.`,
+    content: `Organizacije su primarne mete Phishing napada zbog vrijednih podataka i potencijala za finansijsku dobit. Business Email Compromise (BEC) napadi rezultiraju milijardama eura gubitaka godišnje. Jedna kompromitovana osoba može omogućiti pristup cijeloj mreži. Edukacija zaposlenika je jednako važna kao tehničke mjere zaštite.`,
     tips: [
       {
         bold: "Financijski zahtjevi",
@@ -497,7 +497,7 @@ Zlouporaba legitimnog OAuth sustava za pristup podacima bez lozinke.
       },
       {
         bold: "Prijavite sumnjive e-mailove",
-        text: "Bolje prijaviti deset legitimnih e-mailova nego propustiti jedan phishing. IT tim preferira provjeru nego incident.",
+        text: "Bolje prijaviti deset legitimnih e-mailova nego propustiti jedan Phishing. IT tim preferira provjeru nego incident.",
       },
     ],
     examples: [
@@ -510,8 +510,8 @@ Zlouporaba legitimnog OAuth sustava za pristup podacima bez lozinke.
 ### Najčešći BEC scenariji
 
 1. **CEO Fraud** - Lažni e-mail od direktora
-2. **Vendor Email Compromise** - Kompromitirani e-mail dobavljača
-3. **W-2/Personal Data** - Zahtjev za osobne podatke zaposlenika
+2. **Vendor Email Compromise** - Kompromitovani e-mail dobavljača
+3. **W-2/Personal Data** - Zahtjev za lične podatke zaposlenika
 4. **Real Estate** - Prijevara kod kupovine nekretnina
 5. **Gift Card Scam** - Zahtjev za kupovinu poklon kartica
 
@@ -538,7 +538,7 @@ Zlouporaba legitimnog OAuth sustava za pristup podacima bez lozinke.
     color: "#00BCD4",
     title: "2FA i Napredna Zaštita",
     description: "Vaš digitalni štit",
-    content: `Dvostruka autentifikacija (2FA) dramatično povećava sigurnost dodavanjem drugog faktora uz lozinku. Međutim, nije sva 2FA jednaka. SMS kodovi mogu biti presretnuti (SIM swapping), TOTP aplikacije su bolje ali još uvijek ranjive na real-time phishing. Hardware ključevi (FIDO2/WebAuthn) pružaju najvišu razinu zaštite jer kriptografski verificiraju domenu.`,
+    content: `Dvostruka autentifikacija (2FA) dramatično povećava sigurnost dodavanjem drugog faktora uz lozinku. Međutim, nije sva 2FA jednaka. SMS kodovi mogu biti presretnuti (SIM swapping), TOTP aplikacije su bolje ali još uvijek ranjive na real-time Phishing. Hardware ključevi (FIDO2/WebAuthn) pružaju najviši nivo zaštite jer kriptografski verificiraju domenu.`,
     tips: [
       {
         bold: "Hijerarhija 2FA sigurnosti",
@@ -546,7 +546,7 @@ Zlouporaba legitimnog OAuth sustava za pristup podacima bez lozinke.
       },
       {
         bold: "Phishing-resistant 2FA",
-        text: "FIDO2 hardware ključevi su jedina 2FA otporna na phishing jer provjeravaju domenu prije autentifikacije. Čak ni savršena phishing stranica ne može zaobići ovu zaštitu.",
+        text: "FIDO2 hardware ključevi su jedina 2FA otporna na Phishing jer provjeravaju domenu prije autentifikacije. Čak ni savršena Phishing stranica ne može zaobići ovu zaštitu.",
       },
       {
         bold: "Backup opcije",
@@ -566,7 +566,7 @@ Zlouporaba legitimnog OAuth sustava za pristup podacima bez lozinke.
     detailedContent: `
 ### Usporedba 2FA metoda
 
-| Metoda | Sigurnost | Praktičnost | Otpornost na phishing |
+| Metoda | Sigurnost | Praktičnost | Otpornost na Phishing |
 |--------|-----------|-------------|----------------------|
 | SMS | Niska | Visoka | Niska |
 | E-mail | Niska | Visoka | Niska |
@@ -578,7 +578,7 @@ Zlouporaba legitimnog OAuth sustava za pristup podacima bez lozinke.
 
 1. Registracija: Ključ generira jedinstveni par ključeva za tu domenu
 2. Prijava: Server šalje challenge
-3. Ključ provjerava domenu (anti-phishing!)
+3. Ključ provjerava domenu (anti-Phishing!)
 4. Ako domena odgovara, potpisuje challenge
 5. Server verificira potpis
 
@@ -588,7 +588,7 @@ Zlouporaba legitimnog OAuth sustava za pristup podacima bez lozinke.
 
 - Kritični računi (e-mail, banka): Hardware ključ
 - Poslovni računi: Minimalno TOTP, idealno hardware
-- Osobni računi: TOTP aplikacija
+- Lični računi: TOTP aplikacija
 - Uvijek: Backup kodovi na sigurnom mjestu (trezor, ne cloud)
     `,
   },
@@ -596,13 +596,13 @@ Zlouporaba legitimnog OAuth sustava za pristup podacima bez lozinke.
     id: "incident-response",
     icon: Shield,
     color: "#4CAF50",
-    title: "Što Učiniti Ako Ste Žrtva",
+    title: "Šta uraditi ako ste žrtva",
     description: "Koraci za oporavak",
-    content: `Ako ste kliknuli phishing link ili unijeli podatke na lažnoj stranici, brzina reakcije je ključna. Svaka minuta koju napadač ima pristup vašim računima omogućuje dodatnu štetu. Ne panicirajte, ali djelujte odmah i metodično. Čak i ako niste sigurni jeste li kompromitirani, bolje je reagirati nego čekati potvrdu.`,
+    content: `Ako ste kliknuli Phishing link ili unijeli podatke na lažnoj stranici, brzina reakcije je ključna. Svaka minuta koju napadač ima pristup vašim računima omogućuje dodatnu štetu. Ne paničite, ali djelujte odmah i metodično. Čak i ako niste sigurni da li ste kompromitovani, bolje je reagovati nego čekati potvrdu.`,
     tips: [
       {
         bold: "Promjena lozinki",
-        text: "Odmah promijenite lozinku kompromitiranog računa. Ako koristite istu lozinku drugdje (ne biste trebali!), promijenite i tamo. Počnite s e-mailom jer se koristi za reset drugih računa.",
+        text: "Odmah promijenite lozinku kompromitovanog računa. Ako koristite istu lozinku drugdje (ne biste trebali!), promijenite i tamo. Počnite s e-mailom jer se koristi za reset drugih računa.",
       },
       {
         bold: "Provjera aktivnosti",
@@ -610,11 +610,11 @@ Zlouporaba legitimnog OAuth sustava za pristup podacima bez lozinke.
       },
       {
         bold: "Obavijestite institucije",
-        text: "Ako su kompromitirani financijski podaci, odmah kontaktirajte banku za blokadu kartice. Za poslovne račune, obavijestite IT tim i nadređenog.",
+        text: "Ako su kompromitovani finansijski podaci, odmah kontaktirajte banku za blokadu kartice. Za poslovne račune, obavijestite IT tim i nadređenog.",
       },
       {
         bold: "Dokumentirajte sve",
-        text: "Sačuvajte phishing e-mail (kao privitak, ne forward), screenshot lažne stranice, vremenske oznake. Ovo pomaže istrazi i potencijalnoj prijavi.",
+        text: "Sačuvajte Phishing e-mail (kao privitak, ne forward), screenshot lažne stranice, vremenske oznake. Ovo pomaže istrazi i potencijalnoj prijavi.",
       },
     ],
     examples: [
@@ -627,7 +627,7 @@ Zlouporaba legitimnog OAuth sustava za pristup podacima bez lozinke.
 ### Checklist za oporavak
 
 #### Odmah (prvih 15 minuta)
-- [ ] Promijenite lozinku kompromitiranog računa
+- [ ] Promijenite lozinku kompromitovanog računa
 - [ ] Odjavite sve sesije (većina servisa ima ovu opciju)
 - [ ] Aktivirajte/pojačajte 2FA
 - [ ] Provjerite recovery e-mail/telefon nije promijenjen
@@ -644,11 +644,11 @@ Zlouporaba legitimnog OAuth sustava za pristup podacima bez lozinke.
 - [ ] Razmotrite zamrzavanje kredita
 - [ ] Prijavite incident policiji ako je značajna šteta
 
-### Prijava phishinga
+### Prijava Phishinga
 
 - **Google**: Proslijedite na phishing-report@google.com
 - **Microsoft**: Koristite "Report phishing" u Outlooku
-- **Hrvatska**: Prijava na cert.hr
+- **Nacionalni CERT**: Prijava prema državi (npr. cert.hr)
 - **APWG**: reportphishing@apwg.org
     `,
   },
@@ -689,15 +689,25 @@ export default function LearnPage() {
       if (listItems.length > 0) {
         if (listType === "ul") {
           elements.push(
-            <ul key={`list-${elements.length}`} className="list-disc list-inside space-y-1 mb-4 text-google-text-primary">
-              {listItems.map((item, i) => <li key={i}>{item}</li>)}
-            </ul>
+            <ul
+              key={`list-${elements.length}`}
+              className="list-disc list-inside space-y-1 mb-4 text-google-text-primary"
+            >
+              {listItems.map((item, i) => (
+                <li key={i}>{item}</li>
+              ))}
+            </ul>,
           );
         } else {
           elements.push(
-            <ol key={`list-${elements.length}`} className="list-decimal list-inside space-y-1 mb-4 text-google-text-primary">
-              {listItems.map((item, i) => <li key={i}>{item}</li>)}
-            </ol>
+            <ol
+              key={`list-${elements.length}`}
+              className="list-decimal list-inside space-y-1 mb-4 text-google-text-primary"
+            >
+              {listItems.map((item, i) => (
+                <li key={i}>{item}</li>
+              ))}
+            </ol>,
           );
         }
         listItems = [];
@@ -708,26 +718,42 @@ export default function LearnPage() {
     const flushTable = () => {
       if (tableHeaders.length > 0) {
         elements.push(
-          <div key={`table-${elements.length}`} className="overflow-x-auto mb-4">
+          <div
+            key={`table-${elements.length}`}
+            className="overflow-x-auto mb-4"
+          >
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="bg-gray-100">
                   {tableHeaders.map((h, i) => (
-                    <th key={i} className="border border-google-border px-3 py-2 text-left font-medium">{h}</th>
+                    <th
+                      key={i}
+                      className="border border-google-border px-3 py-2 text-left font-medium"
+                    >
+                      {h}
+                    </th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {tableRows.map((row, i) => (
-                  <tr key={i} className={i % 2 === 0 ? "bg-white" : "bg-gray-50"}>
+                  <tr
+                    key={i}
+                    className={i % 2 === 0 ? "bg-white" : "bg-gray-50"}
+                  >
                     {row.map((cell, j) => (
-                      <td key={j} className="border border-google-border px-3 py-2">{cell}</td>
+                      <td
+                        key={j}
+                        className="border border-google-border px-3 py-2"
+                      >
+                        {cell}
+                      </td>
                     ))}
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
+          </div>,
         );
         tableHeaders = [];
         tableRows = [];
@@ -742,21 +768,30 @@ export default function LearnPage() {
         flushList();
         flushTable();
         elements.push(
-          <h4 key={`h4-${i}`} className="text-lg font-semibold text-google-text-primary mt-6 mb-3">
+          <h4
+            key={`h4-${i}`}
+            className="text-lg font-semibold text-google-text-primary mt-6 mb-3"
+          >
             {line.replace(/^###\s*/, "")}
-          </h4>
+          </h4>,
         );
       } else if (line.startsWith("####")) {
         flushList();
         flushTable();
         elements.push(
-          <h5 key={`h5-${i}`} className="text-base font-semibold text-google-text-primary mt-4 mb-2">
+          <h5
+            key={`h5-${i}`}
+            className="text-base font-semibold text-google-text-primary mt-4 mb-2"
+          >
             {line.replace(/^####\s*/, "")}
-          </h5>
+          </h5>,
         );
       } else if (line.startsWith("|") && line.endsWith("|")) {
         flushList();
-        const cells = line.split("|").filter(c => c.trim()).map(c => c.trim());
+        const cells = line
+          .split("|")
+          .filter((c) => c.trim())
+          .map((c) => c.trim());
         if (line.includes("---")) {
           continue;
         } else if (!inTable) {
@@ -815,9 +850,16 @@ export default function LearnPage() {
         flushTable();
         const formatted = line
           .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-          .replace(/`(.+?)`/g, "<code class='bg-gray-100 px-1 rounded text-sm'>$1</code>");
+          .replace(
+            /`(.+?)`/g,
+            "<code class='bg-gray-100 px-1 rounded text-sm'>$1</code>",
+          );
         elements.push(
-          <p key={`p-${i}`} className="text-google-text-primary mb-3" dangerouslySetInnerHTML={{ __html: formatted }} />
+          <p
+            key={`p-${i}`}
+            className="text-google-text-primary mb-3"
+            dangerouslySetInnerHTML={{ __html: formatted }}
+          />,
         );
       }
     }
@@ -890,11 +932,11 @@ export default function LearnPage() {
             {/* Tips */}
             <div className="mb-8">
               <h3 className="text-sm font-medium text-google-text-secondary uppercase tracking-wide mb-4">
-                Na što obratiti pažnju
+                Na šta obratiti pažnju
               </h3>
               <ul className="space-y-3">
                 {section.tips.map((tip, i) => (
-                  <li key={i} className="flex items-start gap-3">
+                  <li key={i} className="flex gap-3">
                     <div
                       className="w-2 h-2 rounded-full mt-2 flex-shrink-0"
                       style={{ backgroundColor: section.color }}
@@ -944,8 +986,13 @@ export default function LearnPage() {
                   className="w-full flex items-center justify-between p-4 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors"
                 >
                   <span className="font-medium text-google-text-primary flex items-center gap-2">
-                    <BookOpen className="w-5 h-5" style={{ color: section.color }} />
-                    {showDetailedContent ? "Sakrij detalje" : "Prikaži više detalja"}
+                    <BookOpen
+                      className="w-5 h-5"
+                      style={{ color: section.color }}
+                    />
+                    {showDetailedContent
+                      ? "Sakrij detalje"
+                      : "Prikaži više detalja"}
                   </span>
                   <ChevronRight
                     className={`w-5 h-5 text-google-text-secondary transition-transform ${

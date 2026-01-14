@@ -195,13 +195,13 @@ export default function VotePage() {
   const handleLogin = async () => {
     // Input validation using security utilities
     if (!email || !password) {
-      toast.error("Molimo unesite email i lozinku");
+      toast.error("Molimo unesite e-mail i lozinku");
       return;
     }
 
     // Validate email format
     if (!validators.email(email)) {
-      toast.error("Molimo unesite važeću email adresu");
+      toast.error("Molimo unesite važeću e-mail adresu");
       return;
     }
 
@@ -282,7 +282,7 @@ export default function VotePage() {
               Učitavanje podataka
             </h2>
             <p className="text-sm text-google-text-secondary mt-1">
-              Molimo pričekajte trenutak...
+              Molimo sačekajte trenutak...
             </p>
           </div>
         </div>
@@ -312,7 +312,7 @@ export default function VotePage() {
               {campaignName || "Rezultati glasanja"}
             </Badge>
             <h1 className="text-3xl font-bold text-gray-900 mb-4">
-              Rezultati glasanja za uposlenika mjeseca
+              Rezultati glasanja za zaposlenika mjeseca
             </h1>
             <p className="text-gray-600">
               {recipient.first_name}, hvala što ste kliknuli na link!
@@ -404,13 +404,13 @@ export default function VotePage() {
             </h3>
             <p className="text-center text-gray-600 mb-6">
               Za prikaz svih detalja glasanja, molimo vas da potvrdite svoj
-              identitet službenom email adresom i lozinkom.
+              identitet službenom e-mail adresom i lozinkom.
             </p>
 
             <div className="space-y-4">
               <div>
                 <Label htmlFor="email">
-                  Vaš službeni email pri @rtvlukavac.ba
+                  Vaš službeni e-mail pri @rtvlukavac.ba
                 </Label>
                 <Input
                   id="email"

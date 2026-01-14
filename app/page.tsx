@@ -62,7 +62,7 @@ export default function Home() {
           <div className="bg-google-blue text-white px-4 py-2 rounded-lg shadow-lg text-sm font-medium animate-in fade-in slide-in-from-bottom-2">
             <span className="flex items-center gap-2">
               <Shield className="w-4 h-4" />
-              Zaštitite se od phishinga!
+              Zaštitite se od Phishinga!
             </span>
           </div>
         </div>
@@ -99,7 +99,7 @@ export default function Home() {
 
           {/* Subtitle */}
           <p className="text-lg md:text-xl text-google-text-secondary max-w-3xl mx-auto leading-relaxed">
-            Phishing je metoda kojom napadači pokušavaju ukrasti vaše osobne
+            Phishing je metoda kojom napadači pokušavaju ukrasti vaše lične
             podatke predstavljajući se kao legitimne organizacije. Testirajte
             svoje znanje!
           </p>
@@ -116,10 +116,10 @@ export default function Home() {
               <Target className="w-7 h-7 text-google-blue" />
             </div>
             <h3 className="text-google-text-primary font-semibold text-lg mb-2">
-              Realni scenariji
+              Realistični scenariji
             </h3>
             <p className="text-google-text-secondary text-sm leading-relaxed">
-              Vježbajte na realnim primjerima phishing napada i naučite ih
+              Vježbajte na realnim primjerima Phishing napada i naučite ih
               prepoznati
             </p>
           </div>
@@ -133,10 +133,10 @@ export default function Home() {
               <CheckCircle2 className="w-7 h-7 text-google-green" />
             </div>
             <h3 className="text-google-text-primary font-semibold text-lg mb-2">
-              Instant povratna informacija
+              Trenutna povratna informacija
             </h3>
             <p className="text-google-text-secondary text-sm leading-relaxed">
-              Dobijte detaljne objašnjenje nakon svakog pitanja i naučite iz
+              Dobijte detaljno objašnjenje nakon svakog pitanja i naučite iz
               grešaka
             </p>
           </div>
@@ -190,14 +190,14 @@ export default function Home() {
             href="/learn"
             className="text-google-blue text-sm font-medium hover:underline flex items-center gap-2 group"
           >
-            <span>Saznaj više o phishingu</span>
+            <span>Saznaj više o Phishingu</span>
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </Link>
           <Link
             href="/leaderboard"
             className="text-google-text-secondary text-sm font-medium hover:text-google-text-primary transition-colors"
           >
-            Pogledaj ljestvicu
+            Pogledaj rang-listu
           </Link>
         </div>
       </div>

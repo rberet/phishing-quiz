@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { supabase, QuizAttempt } from "@/lib/supabase";
 import { Trophy, Clock, Target, Award, Loader2 } from "lucide-react";
 import { format } from "date-fns";
-import { hr } from "date-fns/locale";
+import { srLatn } from "date-fns/locale";
 import Link from "next/link";
 
 export default function LeaderboardPage() {
@@ -29,7 +29,7 @@ export default function LeaderboardPage() {
       .limit(50);
 
     if (error) {
-      console.error("Greška pri učitavanju ljestvice:", error);
+      console.error("Greška pri učitavanju rang-liste:", error);
     } else if (data) {
       setAttempts(data);
       calculateStats(data);
@@ -60,7 +60,7 @@ export default function LeaderboardPage() {
       >
         <div className="text-center space-y-4">
           <Loader2 className="w-12 h-12 text-google-blue animate-spin mx-auto" />
-          <p className="text-google-text-secondary">Učitavanje ljestvice...</p>
+          <p className="text-google-text-secondary">Učitavanje rang-liste...</p>
         </div>
       </div>
     );
@@ -80,10 +80,10 @@ export default function LeaderboardPage() {
             <Trophy className="w-8 h-8 text-white" />
           </div>
           <h1 className="text-3xl md:text-4xl font-normal text-google-text-primary mb-2">
-            Ljestvica rezultata
+            Rang-lista rezultata
           </h1>
           <p className="text-google-text-secondary">
-            Najbolji rezultati u prepoznavanju phishing napada
+            Najbolji rezultati u prepoznavanju Phishing napada
           </p>
         </div>
 
@@ -242,7 +242,7 @@ export default function LeaderboardPage() {
                         {format(
                           new Date(attempt.completed_at),
                           "d. MMM yyyy.",
-                          { locale: hr },
+                          { locale: srLatn },
                         )}
                       </td>
                     </tr>

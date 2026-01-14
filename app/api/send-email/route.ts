@@ -215,7 +215,7 @@ export async function POST(request: NextRequest) {
               <br><br>
               <hr style="border: 1px solid #eee;">
               <p style="color: #666; font-size: 12px;">
-                Ova poruka je poslana kao dio edukativnog programa o sigurnosti RTVL.
+                Ova poruka je poslata kao dio edukativnog programa o bezbjednosti RTVL.
                 Ako niste sigurni u porijeklo ove poruke, molimo kontaktirajte IT podršku.
               </p>
             </div>`,

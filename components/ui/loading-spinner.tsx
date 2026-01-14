@@ -39,7 +39,7 @@ interface LoadingPageProps {
 
 export function LoadingPage({
   title = "Učitavanje...",
-  description = "Molimo pričekajte trenutak",
+  description = "Molimo sačekajte trenutak",
   size = "lg",
 }: LoadingPageProps) {
   return (

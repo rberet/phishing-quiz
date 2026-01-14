@@ -140,7 +140,7 @@ class ErrorBoundary extends React.Component<
             <div className="space-y-3">
               <Button onClick={this.reset} className="w-full">
                 <RefreshCw className="w-4 h-4 mr-2" />
-                Pokušaj ponovno
+                Pokušaj ponovo
               </Button>
 
               <Button

@@ -42,7 +42,7 @@ export function QuizCard({
   // Format expected: "Od: Name <email@example.com>\n\nContent..."
   const parseEmailContent = (content: string) => {
     const lines = content.split("\n");
-    let senderName = "Pošiljatelj";
+    let senderName = "Pošiljalac";
     let senderEmail = "sender@example.com";
     let subject = "";
     let body = content;
@@ -126,7 +126,7 @@ export function QuizCard({
             </span>{" "}
             <span className="text-google-text-primary">
               {question.is_phishing
-                ? "Ovo je phishing."
+                ? "Ovo je Phishing."
                 : "Ovo je legitimna poruka."}
             </span>
           </h2>
@@ -143,8 +143,8 @@ export function QuizCard({
             {question.question_text}
           </h2>
           <p className="text-google-text-secondary mb-8 text-base leading-relaxed">
-            Provjerite URL-ove tako da zadržite pokazivač iznad poveznica. Ne
-            brinite, nijedno poveznica neće raditi.
+            Provjerite URL-ove tako što zadržite pokazivač iznad veza. Ne
+            brinite, nijedna veza neće raditi.
           </p>
 
           {/* Answer Buttons */}

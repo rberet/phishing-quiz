@@ -24,19 +24,19 @@ export function QuizResults({
     if (percentage >= 90) {
       return {
         title: "Izvrsno!",
-        subtitle: "Vi ste pravi stručnjak za prepoznavanje phishinga.",
+        subtitle: "Vi ste pravi stručnjak za prepoznavanje Phishinga.",
         color: "text-google-green",
       };
     } else if (percentage >= 70) {
       return {
         title: "Dobro!",
-        subtitle: "Imate solidno znanje, ali još ima prostora za napredak.",
+        subtitle: "Imate solidno znanje, ali još ima prostora za napredovanje.",
         color: "text-google-blue",
       };
     } else if (percentage >= 50) {
       return {
         title: "Prosječno",
-        subtitle: "Trebali biste naučiti više o prepoznavanju phishing napada.",
+        subtitle: "Trebalo bi da naučite više o prepoznavanju Phishing napada.",
         color: "text-google-yellow",
       };
     } else {
@@ -70,7 +70,7 @@ export function QuizResults({
         </div>
 
         <p className="text-google-text-secondary mt-2">
-          Točnih odgovora ({percentage}%)
+          Tačnih odgovora ({percentage}%)
         </p>
       </div>
 
@@ -129,7 +129,7 @@ export function QuizResults({
       {/* Learn More Link */}
       <div className="mt-8 pt-8 border-t border-google-border">
         <p className="text-google-text-secondary mb-4">
-          Želite naučiti više o zaštiti od phishinga?
+          Želite da naučite više o zaštiti od Phishinga?
         </p>
         <Link
           href="/learn"

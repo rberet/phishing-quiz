@@ -24,8 +24,8 @@ export function Footer() {
               />
             </Link>
             <p className="text-google-text-secondary text-sm leading-relaxed">
-              Edukacijski program za zaposlenike Radio Televizije Lukavac.
-              Naučite prepoznati phishing napade.
+              Edukacijski program za zaposlene Radio Televizije Lukavac. Naučite
+              prepoznati Phishing napade.
             </p>
           </div>
 
