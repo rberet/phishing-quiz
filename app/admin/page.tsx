@@ -136,6 +136,7 @@ export default function AdminPage() {
       loadCampaigns(),
       loadVotes(),
       loadPhishingAttempts(), // Load phishing attempts
+      loadAllCampaignRecipients(), // Load all recipients for analytics
     ]);
   };
 
@@ -1777,7 +1778,7 @@ export default function AdminPage() {
                       campaignRecipients.length > 0 && (
                         <div className="mt-4 pt-4 border-t border-google-border">
                           <h5 className="text-sm font-medium text-google-text-secondary mb-3">
-                            Primalaci i analitika
+                            Primaoci i analitika
                           </h5>
                           <div className="max-h-60 overflow-y-auto">
                             <table className="w-full text-sm">
@@ -2208,9 +2209,11 @@ export default function AdminPage() {
                   <tbody className="divide-y divide-google-border">
                     {attempts.map((attempt) => {
                       // Find if this participant has clicked on any campaign
+                      // Match by participant_id OR by email (for manual recipients)
                       const clickedRecipient = campaignRecipients.find(
                         (recipient) =>
-                          recipient.participant_id === attempt.id &&
+                          (recipient.participant_id === attempt.id ||
+                            recipient.email === attempt.email) &&
                           recipient.clicked_at,
                       );
 
