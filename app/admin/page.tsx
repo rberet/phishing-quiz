@@ -95,11 +95,12 @@ export default function AdminPage() {
   >([]);
   const [votes, setVotes] = useState<EmployeeVote[]>([]);
   const [selectedCampaign, setSelectedCampaign] = useState<string | null>(null);
+  const [campaignType, setCampaignType] = useState<"employee_of_month" | "quiz_invitation">("quiz_invitation");
   const [campaignForm, setCampaignForm] = useState({
-    name: "Zaposlenik mjeseca - Januar 2026",
-    subject: "RTVL: Glasanje za zaposlenika mjeseca",
-    body: "Poštovani {{ime}},\n\nPogledaj kako su kolege glasale za zaposlenika mjeseca za mjesec januar.\n\nKliknite na link ispod da biste vidjeli analitiku:\n{{link}}\n\nSrdačan pozdrav,\nRTVL Tim",
-    month_year: "januar-2026",
+    name: "Poziv za Test Sigurnosti - Februar 2026",
+    subject: "RTVL: Obavezni Test Sigurnosti - Završite do kraja mjeseca",
+    body: "Poštovani {{ime}},\n\nMolimo Vas da završite obavezni test sigurnosti koji je dio naše kontinuirane edukacije o cyber sigurnosti.\n\n🔐 Test traje približno 10-15 minuta\n📊 Svako pitanje ima ograničeno vrijeme od 1 minute\n✅ Potrebno je postići minimum 70% za prolaz\n\nPritisnite na link ispod da započnete test:\n{{link}}\n\nNapomena: Test se može raditi samo jednom, tako da budite pažljivi pri odgovaranju.\n\n📚 Prije testiranja, preporučujemo da prođete kroz naše edukativne materijale:\n🌐 Glavna stranica: https://sigurnost.rtvlukavac.ba\n📖 Akademija sigurnosti: https://sigurnost.rtvlukavac.ba/learn\n\nHvala na razumijevanju i saradnji.\n\nSrdačan pozdrav,\nRTVL Tim za IT Sigurnost",
+    month_year: "februar-2026",
   });
 
   // Manual recipient entry state
@@ -108,6 +109,7 @@ export default function AdminPage() {
   >([]);
   const [newRecipientName, setNewRecipientName] = useState("");
   const [newRecipientEmail, setNewRecipientEmail] = useState("");
+  const [bulkEmails, setBulkEmails] = useState("");
 
   const [formData, setFormData] = useState({
     question_text: "",
@@ -461,6 +463,67 @@ export default function AdminPage() {
     setManualRecipients(manualRecipients.filter((_, i) => i !== index));
   };
 
+  const handleProcessBulkEmails = () => {
+    if (!bulkEmails.trim()) {
+      toast.error("Molimo unesite email adrese");
+      return;
+    }
+
+    // Split by newlines, commas, or semicolons and clean up
+    const emails = bulkEmails
+      .split(/[\n,;]+/)
+      .map(email => email.trim())
+      .filter(email => email.length > 0);
+
+    const validEmails: { first_name: string; email: string }[] = [];
+    const invalidEmails: string[] = [];
+
+    emails.forEach(email => {
+      if (validators.email(email)) {
+        // Extract name from email (part before @)
+        const name = email.split('@')[0].replace(/[._-]/g, ' ');
+        const capitalizedName = name.charAt(0).toUpperCase() + name.slice(1);
+        validEmails.push({
+          first_name: capitalizedName,
+          email: email
+        });
+      } else {
+        invalidEmails.push(email);
+      }
+    });
+
+    if (validEmails.length > 0) {
+      setManualRecipients([...manualRecipients, ...validEmails]);
+      toast.success(`Dodano ${validEmails.length} email adresa`);
+    }
+
+    if (invalidEmails.length > 0) {
+      toast.error(`${invalidEmails.length} neispravnih email adresa preskočeno`);
+    }
+
+    setBulkEmails("");
+  };
+
+  // Template switcher for campaign types
+  const switchCampaignTemplate = (type: "employee_of_month" | "quiz_invitation") => {
+    setCampaignType(type);
+    if (type === "quiz_invitation") {
+      setCampaignForm({
+        name: "Poziv za Test Sigurnosti - Februar 2026",
+        subject: "RTVL: Obavezni Test Sigurnosti - Završite do kraja mjeseca",
+        body: "Poštovani {{ime}},\n\nMolimo Vas da završite obavezni test sigurnosti koji je dio naše kontinuirane edukacije o cyber sigurnosti.\n\n🔐 Test traje približno 10-15 minuta\n📊 Svako pitanje ima ograničeno vrijeme od 1 minute\n✅ Potrebno je postići minimum 70% za prolaz\n\nPritisnite na link ispod da započnete test:\n{{link}}\n\nNapomena: Test se može raditi samo jednom, tako da budite pažljivi pri odgovaranju.\n\n📚 Prije testiranja, preporučujemo da prođete kroz naše edukativne materijale:\n🌐 Glavna stranica: https://sigurnost.rtvlukavac.ba\n📖 Akademija sigurnosti: https://sigurnost.rtvlukavac.ba/learn\n\nHvala na razumijevanju i saradnji.\n\nSrdačan pozdrav,\nRTVL Tim za IT Sigurnost",
+        month_year: "februar-2026",
+      });
+    } else {
+      setCampaignForm({
+        name: "Zaposlenik mjeseca - Januar 2026",
+        subject: "RTVL: Glasanje za zaposlenika mjeseca",
+        body: "Poštovani {{ime}},\n\nPogledaj kako su kolege glasale za zaposlenika mjeseca za mjesec januar.\n\nKliknite na link ispod da biste vidjeli analitiku:\n{{link}}\n\nSrdačan pozdrav,\nRTVL Tim",
+        month_year: "januar-2026",
+      });
+    }
+  };
+
   // Campaign handlers
   const handleCreateCampaign = async () => {
     // Use manual recipients if available, otherwise use quiz attempts
@@ -479,7 +542,7 @@ export default function AdminPage() {
           name: campaignForm.name,
           subject: campaignForm.subject,
           body: campaignForm.body,
-          campaign_type: "employee_of_month",
+          campaign_type: campaignType,
           month_year: campaignForm.month_year,
           status: "draft",
           total_recipients: recipientSource.length,
@@ -552,6 +615,7 @@ export default function AdminPage() {
               recipients: recipients,
               subject: campaign.subject,
               emailBody: campaign.body,
+              campaignType: campaign.campaign_type,
               smtpConfig: {
                 host: smtpSettings.host,
                 port: smtpSettings.port.toString(),
@@ -1528,8 +1592,55 @@ export default function AdminPage() {
             <div className="bg-white border border-google-border rounded-xl p-6">
               <h2 className="text-lg font-medium text-google-text-primary flex items-center gap-2 mb-6">
                 <Plus className="w-5 h-5" />
-                Nova e-mail kampanja - Zaposlenik mjeseca
+                Nova e-mail kampanja - {campaignType === "quiz_invitation" ? "Test Sigurnosti" : "Zaposlenik mjeseca"}
               </h2>
+
+              {/* Campaign Type Selector */}
+              <div className="mb-6">
+                <Label className="text-sm text-google-text-secondary mb-2 block">
+                  Tip kampanje
+                </Label>
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    onClick={() => switchCampaignTemplate("quiz_invitation")}
+                    className={`px-4 py-2 rounded-lg text-sm transition-colors ${
+                      campaignType === "quiz_invitation"
+                        ? "bg-google-blue text-white"
+                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                    }`}
+                  >
+                    🔐 Test Sigurnosti
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={() => switchCampaignTemplate("employee_of_month")}
+                    className={`px-4 py-2 rounded-lg text-sm transition-colors ${
+                      campaignType === "employee_of_month"
+                        ? "bg-google-blue text-white"
+                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                    }`}
+                  >
+                    🏆 Zaposlenik mjeseca
+                  </Button>
+                </div>
+              </div>
+
+              {/* Help text for quiz invitations */}
+              {campaignType === "quiz_invitation" && (
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+                  <h4 className="text-sm font-medium text-blue-900 mb-2">
+                    📧 Kako funkcionira Test Sigurnosti kampanja:
+                  </h4>
+                  <ul className="text-sm text-blue-800 space-y-1">
+                    <li>• Svaki zaposlenik bit će pozvan da uradi test sigurnosti</li>
+                    <li>• Email sadrži jedinstveni link koji vodi direktno na kviz</li>
+                    <li>• Svako pitanje ima ograničeno vrijeme od 1 minute</li>
+                    <li>• Rezultati se automatski spremaju u bazu podataka</li>
+                    <li>• Možete pratiti tko je kliknuo na link i uradio test</li>
+                  </ul>
+                </div>
+              )}
 
               <div className="space-y-4 max-w-2xl">
                 <div className="grid md:grid-cols-2 gap-4">
@@ -1651,6 +1762,32 @@ export default function AdminPage() {
                       ))}
                     </div>
                   )}
+
+                  {/* Bulk Email Input */}
+                  <div className="mt-4 pt-4 border-t border-gray-200">
+                    <h5 className="text-sm font-medium text-google-text-primary mb-2">
+                      Bulk unos email adresa
+                    </h5>
+                    <Textarea
+                      value={bulkEmails}
+                      onChange={(e) => setBulkEmails(e.target.value)}
+                      placeholder="Unesite email adrese odvojene novim redom, zapetom ili tačka-zapetom:&#10;marko.petrovic@rtvlukavac.ba&#10;ana.stojanovic@rtvlukavac.ba&#10;milan.jovanovic@rtvlukavac.ba"
+                      className="google-input min-h-[100px] text-sm"
+                    />
+                    <div className="flex justify-between items-center mt-2">
+                      <p className="text-xs text-google-text-secondary">
+                        Podržani formati: novi red, zapeta (,) ili tačka-zapeta (;)
+                      </p>
+                      <Button
+                        onClick={handleProcessBulkEmails}
+                        className="google-btn-secondary text-sm"
+                        type="button"
+                        disabled={!bulkEmails.trim()}
+                      >
+                        Obradi email adrese
+                      </Button>
+                    </div>
+                  </div>
 
                   <p className="text-xs text-google-text-secondary mt-2">
                     {manualRecipients.length > 0

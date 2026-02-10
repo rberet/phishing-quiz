@@ -5,6 +5,7 @@ import { supabase, QuizQuestion } from "@/lib/supabase";
 import { Loader2, Shield } from "lucide-react";
 import { QuizCard } from "@/components/quiz/quiz-card";
 import { QuizResults } from "@/components/quiz/quiz-results";
+import { CountdownTimer } from "@/components/quiz/countdown-timer";
 
 export default function QuizPage() {
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
@@ -24,10 +25,38 @@ export default function QuizPage() {
   const [loading, setLoading] = useState(true);
   const [startTime, setStartTime] = useState(0);
   const [timeTaken, setTimeTaken] = useState(0);
+  const [timerKey, setTimerKey] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [trackingToken, setTrackingToken] = useState<string | null>(null);
 
   useEffect(() => {
     loadQuestions();
+    
+    // Check for tracking token from email campaign
+    const urlParams = new URLSearchParams(window.location.search);
+    const refToken = urlParams.get('ref');
+    if (refToken) {
+      setTrackingToken(refToken);
+      // Record click for email campaign tracking
+      recordCampaignClick(refToken);
+    }
   }, []);
+
+  const recordCampaignClick = async (token: string) => {
+    try {
+      // Update campaign_recipients table to record the click
+      const { error } = await supabase
+        .from("campaign_recipients")
+        .update({ clicked_at: new Date().toISOString() })
+        .eq("tracking_token", token);
+      
+      if (!error) {
+        console.log("Campaign click recorded for token:", token);
+      }
+    } catch (error) {
+      console.error("Error recording campaign click:", error);
+    }
+  };
 
   const loadQuestions = async () => {
     const { data, error } = await supabase
@@ -54,6 +83,7 @@ export default function QuizPage() {
 
   const handleSubmitAnswer = (answer: "phishing" | "legitimate") => {
     setShowExplanation(true);
+    setIsPaused(true); // Pause timer when answer is submitted
     const currentQuestion = questions[currentQuestionIndex];
 
     // Use the is_phishing field from the database to determine the correct answer
@@ -71,11 +101,29 @@ export default function QuizPage() {
     setUserAnswers([...userAnswers, { answer, isCorrect }]);
   };
 
+  const handleTimeout = () => {
+    // Auto-submit when time runs out - mark as incorrect
+    if (!showExplanation) {
+      const currentQuestion = questions[currentQuestionIndex];
+      // Always mark timeout as incorrect regardless of correct answer
+      const correctAnswer = currentQuestion.is_phishing ? "phishing" : "legitimate";
+      const timeoutAnswer = currentQuestion.is_phishing ? "legitimate" : "phishing"; // Opposite of correct answer
+      
+      setShowExplanation(true);
+      setIsPaused(true);
+      
+      // This will always be incorrect since we chose the opposite
+      setUserAnswers([...userAnswers, { answer: timeoutAnswer, isCorrect: false }]);
+    }
+  };
+
   const handleNextQuestion = () => {
     if (currentQuestionIndex < questions.length - 1) {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
       setSelectedAnswer(null);
       setShowExplanation(false);
+      setTimerKey(prev => prev + 1); // Reset timer for next question
+      setIsPaused(false);
     } else {
       completeQuiz();
     }
@@ -238,8 +286,19 @@ export default function QuizPage() {
         background: "radial-gradient(ellipse at top, #E8F0FE 0%, #FFFFFF 60%)",
       }}
     >
-      {/* Progress indicator */}
-      <div className="w-full py-4 px-6 flex justify-end bg-transparent">
+      {/* Progress indicator and timer */}
+      <div className="w-full py-4 px-6 flex justify-between items-center bg-transparent">
+        {/* Timer */}
+        <div className="flex justify-start">
+          <CountdownTimer
+            key={timerKey}
+            duration={60} // 1 minute
+            onTimeout={handleTimeout}
+            isPaused={isPaused}
+          />
+        </div>
+        
+        {/* Progress indicator */}
         <div className="flex items-center gap-3 px-5 py-2.5 bg-white/80 backdrop-blur-sm rounded-full border border-google-border shadow-sm">
           <span className="text-google-text-secondary text-sm">
             Pitanje{" "}

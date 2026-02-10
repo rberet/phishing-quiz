@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { recipients, subject, emailBody, smtpConfig } = body;
+    const { recipients, subject, emailBody, smtpConfig, campaignType } = body;
 
     // Input validation using security utilities
     if (!recipients || !subject || !emailBody || !smtpConfig) {
@@ -158,7 +158,16 @@ export async function POST(request: NextRequest) {
           // Sanitize input
           const sanitizedFirstName = sanitizers.name(recipient.first_name);
           const baseUrl = process.env.BASE_URL || "http://localhost:3000";
-          const trackingUrl = `${baseUrl}/vote/${encodeURIComponent(recipient.tracking_token)}`;
+          
+          // Generate appropriate URL based on campaign type
+          let trackingUrl: string;
+          if (campaignType === "quiz_invitation") {
+            // For quiz invitations, link directly to the quiz page
+            trackingUrl = `${baseUrl}/quiz?ref=${encodeURIComponent(recipient.tracking_token)}`;
+          } else {
+            // For employee voting campaigns, use the existing vote URL
+            trackingUrl = `${baseUrl}/vote/${encodeURIComponent(recipient.tracking_token)}`;
+          }
 
           // Replace placeholders in email body and wrap tracking links with HTML anchor tags
           const processedBody = emailBody
