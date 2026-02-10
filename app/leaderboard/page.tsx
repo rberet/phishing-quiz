@@ -15,13 +15,29 @@ export default function LeaderboardPage() {
     averageScore: 0,
     highestScore: 0,
     averageTime: 0,
+    categorySuccess: {
+      email: { correct: 0, total: 0, percentage: 0 },
+      social: { correct: 0, total: 0, percentage: 0 },
+      message: { correct: 0, total: 0, percentage: 0 },
+      url: { correct: 0, total: 0, percentage: 0 },
+      phone: { correct: 0, total: 0, percentage: 0 },
+    },
+    phishingDetectionRate: 0,
+    legitimateRecognitionRate: 0,
+    difficultySuccess: {
+      easy: { correct: 0, total: 0, percentage: 0 },
+      medium: { correct: 0, total: 0, percentage: 0 },
+      hard: { correct: 0, total: 0, percentage: 0 },
+    },
+    fastestCompletionTime: 0,
+    totalParticipants: 0,
   });
 
   useEffect(() => {
     loadLeaderboard();
   }, []);
 
-  const loadLeaderboard = async () => {
+  const loadLeaderboard = async (): Promise<void> => {
     const { data, error } = await supabase
       .from("quiz_attempts")
       .select("*")
@@ -37,16 +53,106 @@ export default function LeaderboardPage() {
     setLoading(false);
   };
 
-  const calculateStats = (data: QuizAttempt[]) => {
+  const calculateStats = async (data: QuizAttempt[]) => {
     if (data.length === 0) return;
+    
+    // Basic stats
     const totalAttempts = data.length;
-    const averageScore =
-      data.reduce((acc, curr) => acc + curr.percentage, 0) / totalAttempts;
+    const averageScore = data.reduce((acc, curr) => acc + curr.percentage, 0) / totalAttempts;
     const highestScore = Math.max(...data.map((a) => a.percentage));
-    const averageTime =
-      data.reduce((acc, curr) => acc + curr.time_taken_seconds, 0) /
-      totalAttempts;
-    setStats({ totalAttempts, averageScore, highestScore, averageTime });
+    const averageTime = data.reduce((acc, curr) => acc + curr.time_taken_seconds, 0) / totalAttempts;
+    const fastestCompletionTime = Math.min(...data.map((a) => a.time_taken_seconds));
+    
+    // Get unique participants count
+    const uniqueParticipants = new Set(data.map((a) => a.email)).size;
+    
+    // Initialize category and difficulty tracking
+    const categorySuccess = {
+      email: { correct: 0, total: 0, percentage: 0 },
+      social: { correct: 0, total: 0, percentage: 0 },
+      message: { correct: 0, total: 0, percentage: 0 },
+      url: { correct: 0, total: 0, percentage: 0 },
+      phone: { correct: 0, total: 0, percentage: 0 },
+    };
+    
+    const difficultySuccess = {
+      easy: { correct: 0, total: 0, percentage: 0 },
+      medium: { correct: 0, total: 0, percentage: 0 },
+      hard: { correct: 0, total: 0, percentage: 0 },
+    };
+    
+    // Track phishing vs legitimate success
+    let phishingCorrect = 0;
+    let phishingTotal = 0;
+    let legitimateCorrect = 0;
+    let legitimateTotal = 0;
+    
+    // Get question details for each attempt's answers
+    const { data: questions } = await supabase.from("quiz_questions").select("*");
+    if (!questions) return;
+    
+    // Process all answers to get detailed stats
+    for (const attempt of data) {
+      for (const answer of attempt.answers) {
+        const question = questions.find(q => q.id === answer.question_id);
+        if (!question) continue;
+        
+        // Track by category
+        const category = question.category as keyof typeof categorySuccess;
+        if (categorySuccess[category]) {
+          categorySuccess[category].total++;
+          if (answer.correct) {
+            categorySuccess[category].correct++;
+          }
+        }
+        
+        // Track by difficulty
+        const difficulty = question.difficulty as keyof typeof difficultySuccess;
+        if (difficultySuccess[difficulty]) {
+          difficultySuccess[difficulty].total++;
+          if (answer.correct) {
+            difficultySuccess[difficulty].correct++;
+          }
+        }
+        
+        // Track phishing vs legitimate
+        if (question.is_phishing) {
+          phishingTotal++;
+          if (answer.correct) phishingCorrect++;
+        } else {
+          legitimateTotal++;
+          if (answer.correct) legitimateCorrect++;
+        }
+      }
+    }
+    
+    // Calculate percentages
+    Object.keys(categorySuccess).forEach(key => {
+      const category = categorySuccess[key as keyof typeof categorySuccess];
+      category.percentage = category.total > 0 ? (category.correct / category.total) * 100 : 0;
+    });
+    
+    Object.keys(difficultySuccess).forEach(key => {
+      const difficulty = difficultySuccess[key as keyof typeof difficultySuccess];
+      difficulty.percentage = difficulty.total > 0 ? (difficulty.correct / difficulty.total) * 100 : 0;
+    });
+    
+    const phishingDetectionRate = phishingTotal > 0 ? (phishingCorrect / phishingTotal) * 100 : 0;
+    const legitimateRecognitionRate = legitimateTotal > 0 ? (legitimateCorrect / legitimateTotal) * 100 : 0;
+    
+    // Set complete stats
+    setStats({
+      totalAttempts,
+      averageScore,
+      highestScore,
+      averageTime,
+      categorySuccess,
+      phishingDetectionRate,
+      legitimateRecognitionRate,
+      difficultySuccess,
+      fastestCompletionTime,
+      totalParticipants: uniqueParticipants,
+    });
   };
 
   if (loading) {
@@ -133,6 +239,129 @@ export default function LeaderboardPage() {
               </p>
             </div>
           ))}
+        </div>
+        
+        {/* Enhanced Analytics Section */}
+        <div className="mb-8">
+          <h2 className="text-xl font-medium text-google-text-primary mb-4">
+            Detaljne analitike testiranja
+          </h2>
+          
+          {/* Phishing Detection Stats */}
+          <div className="bg-white border border-google-border rounded-xl p-6 mb-6">
+            <h3 className="text-lg font-medium text-google-text-primary mb-4">
+              Stope detekcije phishinga
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <h4 className="text-sm font-medium text-google-text-secondary mb-2">
+                  Detekcija phishing pokušaja
+                </h4>
+                <div className="h-4 bg-gray-100 rounded-full overflow-hidden">
+                  <div 
+                    className="h-full bg-google-blue" 
+                    style={{ width: `${stats.phishingDetectionRate.toFixed(0)}%` }}
+                  />
+                </div>
+                <div className="flex justify-between mt-1">
+                  <span className="text-xs text-google-text-secondary">0%</span>
+                  <span className="text-sm font-medium text-google-text-primary">
+                    {stats.phishingDetectionRate.toFixed(1)}%
+                  </span>
+                  <span className="text-xs text-google-text-secondary">100%</span>
+                </div>
+              </div>
+              
+              <div>
+                <h4 className="text-sm font-medium text-google-text-secondary mb-2">
+                  Prepoznavanje legitimnih poruka
+                </h4>
+                <div className="h-4 bg-gray-100 rounded-full overflow-hidden">
+                  <div 
+                    className="h-full bg-google-green" 
+                    style={{ width: `${stats.legitimateRecognitionRate.toFixed(0)}%` }}
+                  />
+                </div>
+                <div className="flex justify-between mt-1">
+                  <span className="text-xs text-google-text-secondary">0%</span>
+                  <span className="text-sm font-medium text-google-text-primary">
+                    {stats.legitimateRecognitionRate.toFixed(1)}%
+                  </span>
+                  <span className="text-xs text-google-text-secondary">100%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          {/* Category Success Rates */}
+          <div className="bg-white border border-google-border rounded-xl p-6 mb-6">
+            <h3 className="text-lg font-medium text-google-text-primary mb-4">
+              Uspješnost po kategorijama
+            </h3>
+            <div className="space-y-4">
+              {Object.entries(stats.categorySuccess).map(([category, data]) => (
+                data.total > 0 && (
+                  <div key={category} className="space-y-1">
+                    <div className="flex justify-between">
+                      <span className="text-sm font-medium text-google-text-primary capitalize">
+                        {category === 'email' ? 'Email poruke' : 
+                         category === 'social' ? 'Društvene mreže' :
+                         category === 'message' ? 'SMS poruke' :
+                         category === 'url' ? 'Web adrese' :
+                         category === 'phone' ? 'Telefonski pozivi' : category}
+                      </span>
+                      <span className="text-sm text-google-text-secondary">
+                        {data.correct}/{data.total} ({data.percentage.toFixed(0)}%)
+                      </span>
+                    </div>
+                    <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                      <div 
+                        className={`h-full ${
+                          data.percentage >= 70 ? 'bg-google-green' : 
+                          data.percentage >= 50 ? 'bg-google-yellow' : 'bg-google-red'
+                        }`}
+                        style={{ width: `${data.percentage.toFixed(0)}%` }}
+                      />
+                    </div>
+                  </div>
+                )
+              ))}
+            </div>
+          </div>
+          
+          {/* Difficulty Success Rates */}
+          <div className="bg-white border border-google-border rounded-xl p-6">
+            <h3 className="text-lg font-medium text-google-text-primary mb-4">
+              Uspješnost po težini
+            </h3>
+            <div className="space-y-4">
+              {Object.entries(stats.difficultySuccess).map(([difficulty, data]) => (
+                data.total > 0 && (
+                  <div key={difficulty} className="space-y-1">
+                    <div className="flex justify-between">
+                      <span className="text-sm font-medium text-google-text-primary capitalize">
+                        {difficulty === 'easy' ? 'Lagano' : 
+                         difficulty === 'medium' ? 'Srednje' :
+                         difficulty === 'hard' ? 'Teško' : difficulty}
+                      </span>
+                      <span className="text-sm text-google-text-secondary">
+                        {data.correct}/{data.total} ({data.percentage.toFixed(0)}%)
+                      </span>
+                    </div>
+                    <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                      <div 
+                        className={`h-full ${
+                          data.percentage >= 70 ? 'bg-google-green' : 
+                          data.percentage >= 50 ? 'bg-google-yellow' : 'bg-google-red'
+                        }`}
+                        style={{ width: `${data.percentage.toFixed(0)}%` }}
+                      />
+                    </div>
+                  </div>
+                )
+              ))}
+            </div>
+          </div>
         </div>
 
         {/* Leaderboard Table */}

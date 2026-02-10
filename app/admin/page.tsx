@@ -99,7 +99,7 @@ export default function AdminPage() {
   const [campaignForm, setCampaignForm] = useState({
     name: "Poziv za Test Sigurnosti - Februar 2026",
     subject: "RTVL: Obavezni Test Sigurnosti - Završite do kraja mjeseca",
-    body: "Poštovani {{ime}},\n\nMolimo Vas da završite obavezni test sigurnosti koji je dio naše kontinuirane edukacije o cyber sigurnosti.\n\n🔐 Test traje približno 10-15 minuta\n📊 Svako pitanje ima ograničeno vrijeme od 1 minute\n✅ Potrebno je postići minimum 70% za prolaz\n\nPritisnite na link ispod da započnete test:\n{{link}}\n\nNapomena: Test se može raditi samo jednom, tako da budite pažljivi pri odgovaranju.\n\n📚 Prije testiranja, preporučujemo da prođete kroz naše edukativne materijale:\n🌐 Glavna stranica: https://sigurnost.rtvlukavac.ba\n📖 Akademija sigurnosti: https://sigurnost.rtvlukavac.ba/learn\n\nHvala na razumijevanju i saradnji.\n\nSrdačan pozdrav,\nRTVL Tim za IT Sigurnost",
+    body: "Poštovani {{ime}},\n\nMolimo Vas da završite obavezni test sigurnosti koji je dio naše kontinuirane edukacije o cyber sigurnosti.\n\n📚 Prije testiranja, preporučujemo da prođete kroz naše edukativne materijale:\n🌐 Glavna stranica: https://rtvl.vercel.app\n📖 Akademija sigurnosti: https://rtvl.vercel.app/learn\n\n🔐 Test traje približno 10-15 minuta\n📊 Svako pitanje ima ograničeno vrijeme od 1 minute\n✅ Potrebno je postići minimum 70% za prolaz\n\nNakon što proučite materijale, pritisnite na link ispod da započnete test:\n{{link}}\n\nNapomena: Test se može raditi samo jednom, tako da budite pažljivi pri odgovaranju.\n\nHvala na razumijevanju i saradnji.\n\nSrdačan pozdrav,\nRTVL Tim za IT Sigurnost",
     month_year: "februar-2026",
   });
 
@@ -480,9 +480,12 @@ export default function AdminPage() {
 
     emails.forEach(email => {
       if (validators.email(email)) {
-        // Extract name from email (part before @)
-        const name = email.split('@')[0].replace(/[._-]/g, ' ');
-        const capitalizedName = name.charAt(0).toUpperCase() + name.slice(1);
+        // Extract first name from email (part before @ and before any dot/underscore/hyphen)
+        const emailUsername = email.split('@')[0];
+        // Get only first part if username has dots, underscores or hyphens
+        const firstName = emailUsername.split(/[._-]/)[0];
+        // Capitalize first letter
+        const capitalizedName = firstName.charAt(0).toUpperCase() + firstName.slice(1).toLowerCase();
         validEmails.push({
           first_name: capitalizedName,
           email: email
@@ -511,7 +514,7 @@ export default function AdminPage() {
       setCampaignForm({
         name: "Poziv za Test Sigurnosti - Februar 2026",
         subject: "RTVL: Obavezni Test Sigurnosti - Završite do kraja mjeseca",
-        body: "Poštovani {{ime}},\n\nMolimo Vas da završite obavezni test sigurnosti koji je dio naše kontinuirane edukacije o cyber sigurnosti.\n\n🔐 Test traje približno 10-15 minuta\n📊 Svako pitanje ima ograničeno vrijeme od 1 minute\n✅ Potrebno je postići minimum 70% za prolaz\n\nPritisnite na link ispod da započnete test:\n{{link}}\n\nNapomena: Test se može raditi samo jednom, tako da budite pažljivi pri odgovaranju.\n\n📚 Prije testiranja, preporučujemo da prođete kroz naše edukativne materijale:\n🌐 Glavna stranica: https://sigurnost.rtvlukavac.ba\n📖 Akademija sigurnosti: https://sigurnost.rtvlukavac.ba/learn\n\nHvala na razumijevanju i saradnji.\n\nSrdačan pozdrav,\nRTVL Tim za IT Sigurnost",
+        body: "Poštovani {{ime}},\n\nMolimo Vas da završite obavezni test sigurnosti koji je dio naše kontinuirane edukacije o cyber sigurnosti.\n\n📚 Prije testiranja, preporučujemo da prođete kroz naše edukativne materijale:\n🌐 Glavna stranica: https://rtvl.vercel.app\n📖 Akademija sigurnosti: https://rtvl.vercel.app/learn\n\n🔐 Test traje približno 10-15 minuta\n📊 Svako pitanje ima ograničeno vrijeme od 1 minute\n✅ Potrebno je postići minimum 70% za prolaz\n\nNakon što proučite materijale, pritisnite na link ispod da započnete test:\n{{link}}\n\nNapomena: Test se može raditi samo jednom, tako da budite pažljivi pri odgovaranju.\n\nHvala na razumijevanju i saradnji.\n\nSrdačan pozdrav,\nRTVL Tim za IT Sigurnost",
         month_year: "februar-2026",
       });
     } else {
