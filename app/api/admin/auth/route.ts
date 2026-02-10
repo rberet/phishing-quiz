@@ -7,8 +7,7 @@ import {
   auth,
   errorHandling,
 } from "@/lib/security";
-// Note: bcryptjs would need to be installed with: npm install bcryptjs @types/bcryptjs
-// For now, we'll use a simple comparison (in production, use proper hashing)
+import { passwordUtils, jwtUtils } from "@/lib/server-auth";
 
 // Helper function to create Supabase client (lazy initialization to avoid build-time errors)
 function getSupabaseClient() {
@@ -107,8 +106,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Verify password (simplified - in production use proper hashing)
-    const passwordMatch = password === adminUser.password_hash; // Simplified for demo
+    // Verify password using bcrypt
+    const passwordMatch = await passwordUtils.verifyPassword(password, adminUser.password_hash);
 
     if (!passwordMatch) {
       errorHandling.logSecurityEvent("ADMIN_LOGIN_FAILED", {
@@ -126,11 +125,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Generate session token (in production, use JWT)
-    const sessionToken = auth.generateToken();
-
-    // Store session (in production, use Redis or database)
-    // For now, we'll return the token and let the client handle it
+    // Generate JWT token with user information
+    const sessionToken = jwtUtils.generateToken({
+      userId: adminUser.id,
+      username: adminUser.username,
+      role: 'admin',
+      iat: Math.floor(Date.now() / 1000)
+    }, '2h');
 
     // Log successful login
     errorHandling.logSecurityEvent("ADMIN_LOGIN_SUCCESS", {
@@ -149,13 +150,13 @@ export async function POST(request: NextRequest) {
           username: adminUser.username,
         },
         token: sessionToken,
-        expiresIn: "24h",
+        expiresIn: "2h",
       },
       {
         status: 200,
         headers: {
           ...securityHeaders.getHeaders(),
-          "Set-Cookie": `admin_token=${sessionToken}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=86400`,
+          "Set-Cookie": `admin_token=${sessionToken}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=7200`,
         },
       },
     );

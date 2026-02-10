@@ -1,6 +1,6 @@
 // Security utilities for input validation, sanitization, and rate limiting
 
-// Rate limiting store (in production, use Redis or database)
+// Simple in-memory rate limiting store for client-side operations
 const rateLimitStore = new Map<
   string,
   { count: number; resetTime: number; attempts: number[] }
@@ -103,47 +103,43 @@ export const sanitizers = {
   },
 };
 
-// Rate limiting functions
+// Rate limiting utilities (in-memory only for client-side compatibility)
 export const rateLimiting = {
-  // Check rate limit
+  // Check if request is within rate limit (in-memory only)
   checkLimit: (
     key: string,
     limit: number = 10,
     windowMs: number = 60000,
   ): { allowed: boolean; remaining: number; resetTime: number } => {
     const now = Date.now();
+    const record = rateLimitStore.get(key);
 
-    if (!rateLimitStore.has(key)) {
-      rateLimitStore.set(key, {
+    // If no record exists or window has expired, create new record
+    if (!record || now > record.resetTime) {
+      const newRecord = {
         count: 1,
         resetTime: now + windowMs,
         attempts: [now],
-      });
-      return { allowed: true, remaining: limit - 1, resetTime: now + windowMs };
+      };
+      rateLimitStore.set(key, newRecord);
+
+      return {
+        allowed: true,
+        remaining: limit - 1,
+        resetTime: newRecord.resetTime,
+      };
     }
 
-    const record = rateLimitStore.get(key)!;
-
-    // Reset if window has expired
-    if (now > record.resetTime) {
-      rateLimitStore.set(key, {
-        count: 1,
-        resetTime: now + windowMs,
-        attempts: [now],
-      });
-      return { allowed: true, remaining: limit - 1, resetTime: now + windowMs };
-    }
-
-    // Clean old attempts outside the window
-    record.attempts = record.attempts.filter(
-      (attempt) => now - attempt < windowMs,
-    );
-    record.count = record.attempts.length;
-
+    // Check if limit exceeded
     if (record.count >= limit) {
-      return { allowed: false, remaining: 0, resetTime: record.resetTime };
+      return {
+        allowed: false,
+        remaining: 0,
+        resetTime: record.resetTime,
+      };
     }
 
+    // Increment counter and add attempt
     record.attempts.push(now);
     record.count++;
 
@@ -296,6 +292,7 @@ export const errorHandling = {
     });
   },
 };
+
 
 // CSRF protection utilities
 export const csrf = {

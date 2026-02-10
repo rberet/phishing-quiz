@@ -3,10 +3,10 @@ import nodemailer from "nodemailer";
 import {
   validators,
   sanitizers,
-  rateLimiting,
   securityHeaders,
   errorHandling,
 } from "@/lib/security";
+import { serverRateLimiting } from "@/lib/server-security";
 
 export async function POST(request: NextRequest) {
   const startTime = Date.now();
@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
 
   try {
     // Rate limiting using security utilities
-    const rateLimitResult = rateLimiting.checkLimit(
+    const rateLimitResult = await serverRateLimiting.checkLimit(
       `${clientIP}:send-email`,
       5,
       60000,

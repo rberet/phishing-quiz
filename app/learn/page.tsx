@@ -31,7 +31,7 @@ const sections = [
     color: "#EA4335",
     title: "Šta je Phishing?",
     description: "Osnove razumijevanja digitalnih prijetnji",
-    content: `Phishing je sofisticirana tehnika socijalnog inženjeringa gdje napadači pokušavaju ukrasti osjetljive podatke (lozinke, brojeve kartica, lične podatke) predstavljajući se kao pouzdani entiteti. Naziv dolazi od engleske riječi "fishing" (pecanje) jer napadači "bacaju mamac" nadajući se da će neko "zagristi". Ovi napadi mogu biti masovni (poslani hiljadama ljudi) ili ciljani (Spear Phishing) usmjereni na specifične osobe ili organizacije.`,
+    content: `Phishing je sofisticirana tehnika socijalnog inženjerstva gdje napadači pokušavaju ukrasti osjetljive podatke (lozinke, brojeve kartica, lične podatke) predstavljajući se kao pouzdani entiteti. Naziv dolazi od engleske riječi "fishing" (pecanje) jer napadači "bacaju mamac" nadajući se da će neko "zagristi". Ovi napadi mogu biti masovni (poslani hiljadama ljudi) ili ciljani (Spear Phishing) usmjereni na specifične osobe ili organizacije.`,
     tips: [
       {
         bold: "Psihološka manipulacija",
@@ -47,7 +47,7 @@ const sections = [
       },
       {
         bold: "Cijena napada",
-        text: "Prosječna šteta od uspješnog Phishing napada na organizaciju iznosi preko 100.000€.",
+        text: "Prosječna šteta od uspješnog phishing napada na organizaciju iznosi preko 100.000€.",
       },
     ],
     examples: [
@@ -59,18 +59,18 @@ const sections = [
     detailedContent: `
 ### Kako Phishing funkcioniše
 
-1. **Istraživanje žrtve** - Napadači prikupljaju informacije s LinkedIn-a, društvenih mreža, web stranica kompanija
+1. **Istraživanje žrtve** - Napadači prikupljaju informacije sa LinkedIn-a, društvenih mreža, web stranica kompanija
 2. **Kreiranje mamca** - Dizajniraju uvjerljivu poruku koja izgleda legitimno
 3. **Dostava** - Šalju e-mail, SMS, ili koriste društvene mreže
-4. **Eksploatacija** - Kada žrtva klikne link ili otvori privitak, napadači dobivaju pristup
-5. **Monetizacija** - Ukradi podaci se prodaju ili koriste za daljnje napade
+4. **Eksploatacija** - Kada žrtva klikne link ili otvori privitak, napadači dobijaju pristup
+5. **Monetizacija** - Ukradeni podaci se prodaju ili koriste za daljnje napade
 
 ### Vrste Phishinga po sofisticiranosti
 
 - **Masovni Phishing**: Generičke poruke poslane hiljadama adresa
 - **Spear Phishing**: Ciljani napadi na specifične osobe sa personalizovanim sadržajem
 - **Whaling**: Napadi na visoko pozicionirane osobe (direktori, CEO)
-- **Clone Phishing**: Kopiranje legitimnih e-mailova s izmijenjenim linkovima
+- **Clone Phishing**: Kopiranje legitimnih e-mailova sa izmijenjenim linkovima
     `,
   },
   {
@@ -87,11 +87,11 @@ const sections = [
       },
       {
         bold: "Analiza linkova",
-        text: "Prije klika, zadržite miš iznad linka. U donjem lijevom kutu preglednika vidjećete stvarni URL. Ako se razlikuje od prikazanog teksta - Phishing!",
+        text: "Prije klika, zadržite miš iznad linka. U donjem lijevom kutu preglednika vidjećete stvarni URL. Ako se razlikuje od prikazanog teksta - phishing!",
       },
       {
         bold: "Privici su opasni",
-        text: "Nikad ne otvarajte .exe, .scr, .zip ili Office dokumente s omogućenim makroima od nepoznatih pošiljatelja. Čak i PDF može sadržavati zlonamjerni kod.",
+        text: "Nikad ne otvarajte .exe, .scr, .zip ili Office dokumente sa omogućenim makroima od nepoznatih pošiljatelja. Čak i PDF može sadržavati zlonamjerni kod.",
       },
       {
         bold: "Bez ličnih podataka",
@@ -101,7 +101,7 @@ const sections = [
     examples: [
       {
         bad: "Od: PayPal Security <security@paypa1-secure.com>",
-        good: "Od: PayPal <service@paypal.com> - službena domena",
+        good: "Od: PayPal <service@paypal.com> - zvanična domena",
       },
     ],
     detailedContent: `
@@ -111,10 +111,10 @@ const sections = [
 |-----------------|-------------|
 | Generički pozdravi | "Dragi korisniče" umjesto vašeg imena |
 | Gramatičke greške | Profesionalne kompanije imaju lektore |
-| Neočekivani privici | Posebno .exe, .zip, ili Office s makroima |
+| Neočekivani privici | Posebno .exe, .zip, ili Office sa makroima |
 | Prijeteći ton | "Račun će biti zatvoren", "Pravna akcija" |
 | Sumnjivi linkovi | URL ne odgovara kompaniji |
-| Zahtjev za ličnim podacima | Lozinke, PIN, OIB |
+| Zahtjev za ličnim podacima | Lozinke, PIN, PIB |
 
 ### Primjer analize sumnjivog e-maila
 
@@ -124,7 +124,7 @@ const sections = [
 - Link: Prikazuje "netflix.com" ali vodi na "netfl1x-verify.com"
 - Traži: Broj kartice, CVV, datum isteka
 
-**Šta uraditi:** Ne klikati ništa. Otvoriti Netflix direktno u pregledaču i provjeriti status računa.
+**Šta uraditi:** Ne klikati ništa. Otvoriti Netflix direktno u pregledniku i provjeriti status računa.
     `,
   },
   {
@@ -133,7 +133,7 @@ const sections = [
     color: "#34A853",
     title: "URL Manipulacija i Lažne Stranice",
     description: "Kako prepoznati opasne web adrese",
-    content: `Napadači koriste sofisticirane tehnike za maskiranje URL-ova. Razumijevanje strukture URL-a je ključno za prepoznavanje prijetnji. URL se sastoji od protokola (https://), poddomene, domene, TLD-a (.com, .hr) i putanje. Napadači manipuliraju svaki od ovih elemenata.`,
+    content: `Napadači koriste sofisticirane tehnike za maskiranje URL-ova. Razumijevanje strukture URL-a je ključno za prepoznavanje prijetnji. URL se sastoji od protokola (https://), poddomene, domene, TLD-a (.com, .rs) i putanje. Napadači manipuliraju svaki od ovih elemenata.`,
     tips: [
       {
         bold: "Typosquatting",
@@ -191,7 +191,7 @@ protokol │   domena        putanja
     color: "#9334E6",
     title: "Spear Phishing i Ciljani Napadi",
     description: "Kada vas napadač poznaje imenom",
-    content: `Za razliku od masovnog Phishinga, Spear Phishing je personalizovan napad. Napadač istražuje žrtvu - pregledava LinkedIn profil, objave na društvenim mrežama, web stranicu kompanije. Zatim kreira uvjerljivu poruku koja referencira stvarne projekte, kolege ili događaje. Ovi napadi imaju 10x veću uspješnost od masovnog Phishinga.`,
+    content: `Za razliku od masovnog phishinga, Spear Phishing je personalizovan napad. Napadač istražuje žrtvu - pregledava LinkedIn profil, objave na društvenim mrežama, web stranicu kompanije. Zatim kreira uvjerljivu poruku koja referencira stvarne projekte, kolege ili događaje. Ovi napadi imaju 10x veću uspješnost od masovnog phishinga.`,
     tips: [
       {
         bold: "OSINT prikupljanje",
@@ -241,16 +241,12 @@ BEC je sofisticirana varijanta Spear Phishinga usmjerena na poslovne transakcije
   },
   {
     id: "smishing-vishing",
-    icon: Smartphone,
+    icon: Phone,
     color: "#FF5722",
     title: "Smishing i Vishing",
     description: "Napadi putem SMS-a i telefona",
-    content: `Smishing (SMS Phishing) i Vishing (voice Phishing) iskorištavaju našu tendenciju da više vjerujemo telefonskim porukama nego e-mailu. SMS poruke imaju stopu otvaranja od 98% (nasuprot 20% za e-mail), što ih čini vrlo atraktivnim kanalom za napadače. Vishing koristi ljudski glas za stvaranje lažnog osjećaja hitnosti i autoriteta.`,
+    content: `Smishing (SMS Phishing) i Vishing (voice Phishing) iskorjavaju našu tendenciju da više vjerujemo telefonskim porukama nego e-mailu. SMS poruke imaju stopu otvaranja od 98% (nasuprot 20% za e-mail), što ih čini vrlo atraktivnim kanalom za napadače. Vishing koristi ljudski glas za stvaranje lažnog osjećaja hitnosti i autoriteta.`,
     tips: [
-      {
-        bold: "Lažne dostave",
-        text: "SMS o paketu koji čeka, carini za platiti, ili neuspjeloj dostavi. Kurirske službe rijetko traže plaćanje putem SMS linka - provjerite direktno na njihovoj stranici.",
-      },
       {
         bold: "Bankarske prijevare",
         text: "Banka vas NIKADA neće nazvati i tražiti PIN, CVV, token kodove ili da instalirate softver. Ako primite takav poziv - prekinite i nazovite banku na službeni broj.",

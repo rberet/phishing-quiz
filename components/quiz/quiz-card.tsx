@@ -52,10 +52,18 @@ export function QuizCard({
         line.toLowerCase().startsWith("od:") ||
         line.toLowerCase().startsWith("from:")
       ) {
-        const match = line.match(/(?:od|from):\s*(.+?)\s*<?([^>]+@[^>]+)?>?/i);
-        if (match) {
-          senderName = match[1]?.trim() || "Pošiljatelj";
-          senderEmail = match[2]?.trim() || senderName;
+        // Handle format: "Od: Name <email@domain.com>" or "Od: email@domain.com"
+        const emailMatch = line.match(/(?:od|from):\s*(.+?)\s*<([^>]+@[^>]+)>/i);
+        const simpleMatch = line.match(/(?:od|from):\s*([^<\s]+@[^<\s]+)/i);
+        
+        if (emailMatch) {
+          // Format: "Od: Name <email@domain.com>"
+          senderName = emailMatch[1]?.trim() || "Pošiljatelj";
+          senderEmail = emailMatch[2]?.trim() || "";
+        } else if (simpleMatch) {
+          // Format: "Od: email@domain.com"
+          senderEmail = simpleMatch[1]?.trim() || "";
+          senderName = senderEmail.split('@')[0] || "Pošiljatelj";
         }
       } else if (
         line.toLowerCase().startsWith("predmet:") ||
